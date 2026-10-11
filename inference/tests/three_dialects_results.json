@@ -52,7 +52,7 @@
   {
    "section": "D",
    "test": "legacy: unknown dialect → egy (no crash)",
-   "detail": "{'chars': 41, 'arabic_chars': 34, 'n_chunks': 1, 'total_tokens': 58, 'chunks': [{'text': 'والمقاطعة لازم توقف كل حاجة في نفس اللحظة', 'n_tokens': 58}], 'warnings': [], 'will_vocalize': True}"
+   "detail": "{'chars': 41, 'arabic_chars': 34, 'n_chunks': 1, 'total_tokens': 58, 'chunks': [{'text': 'والمقاطعة لازم توقف كل حاجة في نفس اللحظة', 'n_tokens': 58}], 'warnings': [], 'will_vocalize': True, 'phonetic': None}"
   },
   {
    "section": "G",
@@ -90,7 +90,7 @@
      "channels": 1
     }
    ],
-   "saved_to": "web_20261011_113519_spk0.wav"
+   "saved_to": "web_20261011_142829_spk0.wav"
   },
   "base_msa": {
    "chunk_texts": [
@@ -104,7 +104,7 @@
      "channels": 1
     }
    ],
-   "saved_to": "web_20261011_113521_spk0.wav"
+   "saved_to": "web_20261011_142831_spk0.wav"
   },
   "base_auto": {
    "chunk_texts": [
@@ -118,7 +118,7 @@
      "channels": 1
     }
    ],
-   "saved_to": "web_20261011_113522_spk0.wav"
+   "saved_to": "web_20261011_142832_spk0.wav"
   }
  },
  "wavs": [

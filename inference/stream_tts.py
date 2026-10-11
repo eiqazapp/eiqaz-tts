@@ -433,13 +433,15 @@ class StreamSession:
     """
 
     def __init__(self, engine, request_id, speaker, dialect, diacritize,
-                 pace, denoise, chunker, continuity, name=None, verbose=False):
+                 pace, denoise, chunker, continuity, name=None, verbose=False,
+                 phonetic='off'):
         self._engine = engine
         self.request_id = request_id
         self.name = name or f'req-{request_id}'
         self.speaker = speaker
         self.dialect = dialect
         self.diacritize = diacritize        # الوضع المطلوب (auto/egyptian/...)
+        self.phonetic = phonetic            # الخيار المستقل (off/spell/diacritize)
         self.pace = pace
         self.denoise = denoise
         self._chunker = chunker
@@ -462,6 +464,8 @@ class StreamSession:
             'speaker': speaker, 'dialect': dialect, 'pace': pace,
             'diacritize_requested': diacritize,
             'diacritize_resolved': None,
+            'phonetic': phonetic,
+            'phonetic_status': None,
             't_created': time.time(),
             't_first_feed': None,
             't_first_boundary': None,
@@ -665,8 +669,13 @@ class StreamSession:
                 raise _CancelledError()
 
         # توحيد وضع التشكيل مرة واحدة لكل الطلب (بلا قلب أنماط بين
-        # المقاطع) — مصدر القرار: أول نص وصل
-        if self._stats['diacritize_resolved'] is None:
+        # المقاطع) — مصدر القرار: أول نص وصل. الخيار الصوتي المستقل يحسم
+        # «manual» دائمًا (مخرج eqz_phonetic مشكول كامل أو محفوظ حرفيًا)
+        # — لا إعادة تشكيل فوقه أبدًا.
+        if self.phonetic != 'off':
+            if self._stats['diacritize_resolved'] is None:
+                self._stats['diacritize_resolved'] = 'manual'
+        elif self._stats['diacritize_resolved'] is None:
             self._stats['diacritize_resolved'] = (
                 infer.effective_diacritize_mode(
                     raw_text, self.diacritize, self.dialect))
@@ -678,7 +687,10 @@ class StreamSession:
         with self._engine._infer_lock:        # توليد واحد في كل ملة (CPU)
             res = infer.prepare_text_rich(
                 raw_text, self._stats['diacritize_resolved'],
-                self.dialect)
+                self.dialect, phonetic_mode=self.phonetic)
+            if self.phonetic != 'off':
+                self._stats['phonetic_status'] = res.get('phonetic_status')
+                self._stats['phonetic_text'] = res['text']
             tmp_wav = os.path.join(self._tmpdir, f'chunk_{seq:03d}.wav')
             n_tok, _ = infer.synthesize(
                 self._engine.model, res['text'],
@@ -793,7 +805,7 @@ class EiqazStreamingTTS:
         self.n_requests = 0
 
     def create_stream(self, speaker=0, dialect='egy', diacritize='auto',
-                      pace=1.0, denoise=0.005, *,
+                      phonetic='off', pace=1.0, denoise=0.005, *,
                       min_chunk_tokens=12, max_chunk_tokens=144,
                       chunk_gap_s=0.20, edge_fade_s=0.008,
                       rms_gain_range=(0.5, 2.0), trim_rel_threshold=0.02,
@@ -801,11 +813,21 @@ class EiqazStreamingTTS:
                       cancel_previous=False, name=None, verbose=False):
         """إنشاء طلب تدفق جديد.
 
+        phonetic ('spell'|'diacritize'|'off'): الخيار المستقل «النطق
+        المصري الصوتي» — عند تفعيله تُجبر اللهجة egy (مسار مصري صرف)
+        ويُحسم وضع التشكيل manual داخل prepare_text_rich بعد طبقة
+        eqz_phonetic (كشف المشكول لكل مقطع — الحفظ أو التحويل).
+
         cancel_previous=True: أي طلب سابق لا يزال حيًّا يُلغى فورًا
         (نمط المحادثة: الطلب الجديد يزيح القديم) — أو دع الأوركسترا
         تستدعي old.cancel() بنفسها (الافتراضي: تحكم صريح).
         """
         speaker = infer.validate_speaker(speaker)
+        if phonetic not in infer.PHONETIC_MODES:
+            raise ValueError(
+                f"phonetic: أحد {infer.PHONETIC_MODES} فقط")
+        if phonetic != 'off':
+            dialect = 'egy'
         if dialect not in ('egy', 'msa', 'auto'):
             raise ValueError("dialect: 'egy' أو 'msa' أو 'auto' فقط")
         if diacritize not in infer.DIACRITIZE_MODES:
@@ -832,7 +854,8 @@ class EiqazStreamingTTS:
             trim_pad_s=trim_pad_s, enabled=bool(apply_continuity))
         session = StreamSession(
             self, request_id, speaker, dialect, diacritize, pace, denoise,
-            chunker, continuity, name=name, verbose=verbose)
+            chunker, continuity, name=name, verbose=verbose,
+            phonetic=phonetic)
 
         if cancel_previous and self.active_request_id is not None:
             old = getattr(self, '_active_session', None)

@@ -586,6 +586,9 @@ def _ws_session(handler):                                   # noqa: C901
                         'trimmed_s': ev.trimmed_s,
                         't_ready_ms': int(ev.t_ready * 1000),
                         'text': ev.text or '',
+                        'phonetic': stream.phonetic,
+                        'phonetic_status':
+                            stream._stats.get('phonetic_status'),
                     }
                     if not _json(meta):
                         return
@@ -601,7 +604,8 @@ def _ws_session(handler):                                   # noqa: C901
                         'n_discarded_inflight', 'n_inferences',
                         'synth_time_total_s', 'audio_duration_total_s',
                         'feed_chars', 'feed_pieces', 'speaker', 'dialect',
-                        'pace', 'diacritize_resolved')}
+                        'pace', 'diacritize_resolved', 'phonetic',
+                        'phonetic_status')}
                     _json({'type': 'end', 'request_id': ev.request_id,
                            'kind': ev.kind, 'error': ev.error,
                            'stats': slim})
@@ -654,6 +658,14 @@ def _ws_session(handler):                                   # noqa: C901
             diac = {'always': 'auto', 'never': 'manual'}.get(diac, diac)
             if diac not in infer.DIACRITIZE_MODES:
                 diac = 'auto'
+            # الخيار المستقل: النطق المصري الصوتي (يفترض اكتماله أنواع
+            # اللهجة/التشكيل في الواجهة — هنا يُقبل فقط من القيم المعرفة
+            # ويجبر اللهجة egy للمعالجة، بلا تغيير قيم المستخدم المخزنة)
+            phonetic = data.get('phonetic') or 'off'
+            if phonetic not in infer.PHONETIC_MODES:
+                phonetic = 'off'
+            if phonetic != 'off':
+                dialect = 'egy'
             try:
                 pace = float(data.get('pace', 1.0))
             except (TypeError, ValueError):
@@ -672,6 +684,7 @@ def _ws_session(handler):                                   # noqa: C901
             try:
                 stream = engine.create_stream(
                     speaker=speaker, dialect=dialect, diacritize=diac,
+                    phonetic=phonetic,
                     pace=pace, denoise=denoise,
                     cancel_previous=True, name='ws')
             except (ValueError, SystemExit) as e:
@@ -793,6 +806,9 @@ def run_job(job_id, params):
                 raw, diac_mode_req, params['dialect'])
             job['vocalized'] = diac_mode in ('egyptian', 'fusha')
             job['diacritize'] = diac_mode
+            phonetic_mode = params.get('phonetic') or 'off'
+            job['phonetic'] = phonetic_mode
+            job['phonetic_status'] = None
 
             # ----- توليد كل مقطع بنفس دالتي infer.py -----
             # PATCH 13: peak_normalize=False — الموجات الخام؛ توحيد الجهارة
@@ -810,11 +826,16 @@ def run_job(job_id, params):
                 job['chunk'] = i + 1
                 job['msg'] = f'جاري توليد المقطع {i + 1} من {len(chunks)}'
                 res = infer.prepare_text_rich(chunk_raw, diac_mode,
-                                              params['dialect'])
+                                              params['dialect'],
+                                              phonetic_mode=phonetic_mode)
                 text = res['text']
                 had_numbers = had_numbers or res['numbers']
                 had_translit = had_translit or res['translit']
                 had_markers = had_markers or res['markers']
+                if phonetic_mode != 'off':
+                    job['phonetic_status'] = res.get('phonetic_status')
+                    job['phonetic_text'] = (
+                        (job.get('phonetic_text') or '') + ' ' + text).strip()
                 tmp_wav = os.path.join(tmp_dir, f'chunk_{i:03d}.wav')
                 # PATCH 18: تسلسل وصول النموذج مع مسار البث — قفل المحرك
                 # نفسه الذي يمسكه منتج البث لكل مقطع (لو حُمّل المحرك):
@@ -1046,6 +1067,11 @@ class Handler(BaseHTTPRequestHandler):
                 dialect = dialect if dialect in ('msa', 'auto') else 'egy'
                 split = bool(data.get('split', True))
                 voc = data.get('diacritize') or data.get('vocalize') or 'auto'
+                phonetic_pv = data.get('phonetic') or 'off'
+                if phonetic_pv not in infer.PHONETIC_MODES:
+                    phonetic_pv = 'off'
+                if phonetic_pv != 'off':
+                    dialect = 'egy'
                 if not text.strip():
                     return self._error('لا يوجد نص للمعاينة.')
                 if not infer._AR_LETTERS.search(
@@ -1071,6 +1097,17 @@ class Handler(BaseHTTPRequestHandler):
                                     f'{MAX_CHUNKS}.')
                 will_voc = effective_vocalize_mode(text, voc, dialect_pv) \
                     in ('egyptian', 'fusha')
+                # الخيار المستقل: حالة النص + سلوك التحويل المتوقع
+                ph_info = None
+                if phonetic_pv != 'off':
+                    det = infer.eqz_phonetic.detect_diacritization(text)
+                    ph_info = {
+                        'mode': phonetic_pv,
+                        'detected': det['state'],
+                        'density': det['density'],
+                        'reason': det['reason'],
+                        'will_convert': det['state'] == 'undiacritized',
+                    }
                 arabic_n = len(infer._AR_LETTERS.findall(text))
                 self._json({
                     'chars': len(text),
@@ -1080,6 +1117,7 @@ class Handler(BaseHTTPRequestHandler):
                     'chunks': infos,
                     'warnings': warnings,
                     'will_vocalize': will_voc,
+                    'phonetic': ph_info,
                 })
             elif u.path == '/api/generate':
                 data = self._body_json()
@@ -1108,6 +1146,11 @@ class Handler(BaseHTTPRequestHandler):
                     diacritize = 'auto'
                 diacritize = {'always': 'auto', 'never': 'manual'}.get(
                     diacritize, diacritize)
+                phonetic = data.get('phonetic') or 'off'
+                if phonetic not in infer.PHONETIC_MODES:
+                    phonetic = 'off'
+                if phonetic != 'off':
+                    dialect = 'egy'
                 try:
                     denoise = float(data.get('denoise', 0.005))
                 except (TypeError, ValueError):
@@ -1136,6 +1179,7 @@ class Handler(BaseHTTPRequestHandler):
                         'dialect': dialect, 'pace': pace,
                         'diacritize': diacritize, 'denoise': denoise,
                         'split': split, 'checkpoint': ckpt,
+                        'phonetic': phonetic,
                     },
                 }
                 with JOBS_LOCK:

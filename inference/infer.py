@@ -72,6 +72,7 @@ for _p in (LIB_DIR, MIXER_REPO_DIR):
 import eqz_text                       # التطبيع الموحد (أرقام/ترقيم/نقحرة)
 import eqz_tokens                     # سياسة توكن التدريب النهائي (نسخة حرفية)
 import eqz_dialect                    # كشف اللهجة للوضع «تلقائي» (auto)
+import eqz_phonetic                   # النطق المصري الصوتي (خيار مستقل)
 
 # ── checkpoint الإنتاج المعتمد — الافتراض دائمًا، بلا fallback صامت ──────
 DEFAULT_CHECKPOINT = 'states_cont_180516.pth'
@@ -86,6 +87,7 @@ EGYPTIAN_SPEAKERS = (0, 1)
 ALLOWED_SPEAKERS = tuple(SPEAKERS)     # 0-6 مدرّبون فقط (7-15 drift=0)
 
 DIACRITIZE_MODES = ('auto', 'egyptian', 'fusha', 'manual')
+PHONETIC_MODES = eqz_phonetic.PHONETIC_MODES      # off/spell/diacritize
 
 # نفس تجاوزات الإعدادات المستخدمة في التدريب — احتياط لـcheckpoint قديم جدًا
 # لا يخزّن net_config. الأصل: قراءة net_config من الـcheckpoint نفسه.
@@ -344,7 +346,7 @@ def effective_diacritize_mode(raw_text, mode, dialect='egy'):
 
 
 def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
-                      verbose=False):
+                      verbose=False, phonetic_mode=None):
     """تحضير النص بخروج غني — المسار الموحد الكامل.
 
     1) eqz_text.normalize_text: أرقام → كلمات منطوقة (مصري/فصحى) ·
@@ -367,9 +369,28 @@ def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
     ويعاد في النتيجة dialect_resolved — المتصلون (synthesize/الواجهات)
     يستخدمونه فلا يُكشف مرتين على نصوص مختلفة.
 
+    phonetic_mode ('spell'|'diacritize' — خيار «النطق المصري الصوتي"
+    المستقل): يُحسم على الخام أولًا — نص مشكول/قرآني → يعاد كما هو
+    حرفيًا ثم يعبر المسار اليدوي نفسه (بلا أي إعادة تشكيل). نص غير
+    مشكول → طبقة eqz_phonetic المستقلة (معجم corpus + قواعد الدليل
+    v2.2) تنتج نصًا مشكولًا كاملًا يعبر المسار اليدوي كذلك. اللهجة
+    تُجبر 'egy' في هذا المسار (النطق المصري بطبيعته: أرقام مصرية +
+    ترميز toks_egy بسياسة القاف القاهرية) — قيمة الطلب الأصلية
+    لا تُخزن ولا تُعاد للواجهة.
+
     يعيد dict: {text, did_vocalize, diacritize, normalized, numbers,
-    translit, markers, dialect_resolved}."""
-    # ---------- 0) حسم اللهجة التلقائية على الخام ----------
+    translit, markers, dialect_resolved, phonetic, phonetic_status}."""
+    # ---------- 0أ) الخيار المستقل: النطق المصري الصوتي ----------
+    ph_res = None
+    if phonetic_mode in eqz_phonetic.PHONETIC_ON_MODES:
+        ph_res = eqz_phonetic.prepare_phonetic(
+            raw_text, phonetic_mode, vocalize_fn=catt_vocalize,
+            verbose=verbose)
+        raw_text = ph_res['text']           # المحفوظ حرفيًا أو المحوّل
+        diacritize_mode = 'manual'          # لا إعادة تشكيل فوق مخرجه
+        dialect = 'egy'                     # مسار مصري صرف (موثق)
+
+    # ---------- 0ب) حسم اللهجة التلقائية على الخام ----------
     dialect_resolved = eqz_dialect.resolve_dialect(raw_text, dialect)
 
     # ---------- 1) التطبيع الموحد (باللهجة المحسومة) ----------
@@ -419,9 +440,15 @@ def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
         'markers': has_markers,
         'dialect_resolved': dialect_resolved,
     }
+    if ph_res is not None:
+        res['phonetic'] = ph_res.get('method')
+        res['phonetic_status'] = ph_res.get('status')
+        res['phonetic_rules'] = ph_res.get('rules')
     if verbose:
         log(f'[prep] mode={mode} | dialect={dialect_resolved}'
             + (' (auto)' if dialect in eqz_dialect.AUTO_DIALECTS else '')
+            + (f' | phonetic={ph_res.get("method")}/'
+               f'{ph_res.get("status")}' if ph_res else '')
             + f' | numbers={had_digits} | '
             f'translit={had_latin} | markers={has_markers}')
         log(f'[prep] normalized: {norm}')
@@ -552,6 +579,14 @@ def main():
                          'كثافة التشكيل | egyptian = catt + القواعد الصارمة '
                          'المصرية (دليل v2.1) | fusha = catt فقط | '
                          'manual = تشكيل النص كما هو')
+    ap.add_argument('--phonetic', choices=list(PHONETIC_MODES),
+                    default='off',
+                    help='النطق المصري الصوتي (خيار مستقل عن اللهجة/'
+                         'التشكيل): spell = إملاء صوتي مصري (إدغام ال '
+                         'وحذف الاتصال وتنوين نونًا) | diacritize = تشكيل '
+                         'نطقي مصري (تهجئة محفوظة + حركات مصرية من معجم '
+                         'corpus) | off = معطل. النص المشكول/القرآني يُحفظ '
+                         'كما هو في الوضعين.')
     ap.add_argument('--vocalize', choices=['auto', 'always', 'never'],
                     default=None,
                     help='[مهمل — توافق قديم] always→تشكيل تلقائي · '
@@ -601,7 +636,8 @@ def main():
 
     # ---------------- text pipeline -----------------------------------------
     res = prepare_text_rich(raw, args.diacritize, args.dialect,
-                            verbose=args.verbose)
+                            verbose=args.verbose,
+                            phonetic_mode=args.phonetic)
     text = res['text']
     tag = {'egyptian': 'تشكيل مصري (catt + القواعد الصارمة det)',
            'fusha': 'تشكيل فصحى (catt)',
@@ -613,17 +649,25 @@ def main():
         extras.append('نقحرة لاتينية')
     if res['markers']:
         extras.append('علامات قاف نشطة')
+    if res.get('phonetic'):
+        extras.append(f"النطق المصري الصوتي: {res['phonetic']} "
+                      f"({res.get('phonetic_status')})")
     log(f'[3/4] معالجة النص ({tag}'
         + (f' | {" · ".join(extras)}' if extras else '') + '):')
     log(f'      {text}')
 
     # ---------------- synth ---------------------------------------------------
+    synth_dialect = 'egy' if args.phonetic in eqz_phonetic.PHONETIC_ON_MODES \
+        else args.dialect
     n_tokens, n_secs = synthesize(
-        model, text, args.dialect, speaker, args.pace, args.out,
+        model, text, synth_dialect, speaker, args.pace, args.out,
         args.denoise, verbose=args.verbose)
     log(f'[4/4] تم: {args.out} — {n_tokens} توكن | {n_secs:.1f} ثانية صوت '
-        f'| متحدث {speaker} ({SPEAKERS[speaker]}) | لهجة {args.dialect} | '
-        f'تشكيل {res["diacritize"]} | pace {args.pace}')
+        f'| متحدث {speaker} ({SPEAKERS[speaker]}) | لهجة {synth_dialect} | '
+        f'تشكيل {res["diacritize"]}'
+        + (f' | نطق صوتي {res.get("phonetic")}' if res.get('phonetic')
+           else '')
+        + f' | pace {args.pace}')
 
 
 if __name__ == '__main__':

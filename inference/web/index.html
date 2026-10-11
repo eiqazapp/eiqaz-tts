@@ -350,7 +350,7 @@
         <input type="range" id="pace" min="0.6" max="1.5" step="0.05"
                value="1.0">
       </div>
-      <div class="field">
+      <div class="field" id="vocalizeField">
         <label>التشكيل</label>
         <select id="vocalize">
           <option value="egyptian" selected>مصري — catt + القواعد الصارمة (دليل v2.1: نهايات · تنوين قائمة مغلقة · ال التعريف · هو/هي)</option>
@@ -358,6 +358,29 @@
           <option value="manual">يدوي — تشكيل النص كما هو</option>
           <option value="auto">تلقائي حسب كثافة التشكيل (غير مشكول → مصري)</option>
         </select>
+      </div>
+      <div class="field" id="phoneticField" style="border:1px solid var(--bd,#c9d4e3); border-radius:10px; padding:10px; margin-top:6px; background:rgba(96,140,201,.06)">
+        <label class="toggle" style="display:flex; align-items:center; gap:8px">
+          <input type="checkbox" id="phoneticToggle">
+          <span class="track"></span>
+          <span style="font-weight:700">النطق المصري الصوتي
+            <span class="sub" style="font-weight:400">(مسار مستقل عن اللهجة/التشكيل)</span></span>
+        </label>
+        <div id="phoneticSettings" style="display:none; margin-top:8px">
+          <label style="font-size:.85rem; display:block; margin-bottom:4px">طريقة التحويل</label>
+          <select id="phoneticMode">
+            <option value="diacritize" selected>التشكيل النطقي المصري — التهجئة الأصلية تُحفظ وتُضاف حركات النطق المصري (اِلْنَّصّ · بِيِبْعَت · يِتْكَلِّمْ)</option>
+            <option value="spell">الإملاء الصوتي المصري — كتابة تعكس النطق المتصل (إِنَّصّ · وِفِلْآخَر · فورَنْ)</option>
+          </select>
+          <div class="sub" style="margin-top:6px">
+            «التشكيل النطقي» يبقي رسم الكلمات كما هو ويضيف حركات مصرية من
+            معجم corpus التدريب نفسه. «الإملاء الصوتي» يعيد رسم ال التعريف
+            بإدغامها ويكتب حذف الاتصال (في + ال) والتنوين نونًا. النص
+            المشكول أو القرآني يُترك كما هو في الوضعين دون أي تغيير.
+          </div>
+          <div id="phoneticStatus" class="ws-strip"
+               style="margin-top:8px">حالة النص تظهر هنا بعد المعاينة أو التوليد.</div>
+        </div>
       </div>
       <div class="field">
         <label>تقسيم النص الطويل تلقائيًا
@@ -480,7 +503,8 @@
 const $ = id => document.getElementById(id);
 const state = {
   speaker: 0, dialect: 'egy', history: [],
-  wsReady: null, serverBuild: null
+  wsReady: null, serverBuild: null,
+  phoneticOn: false, phoneticMode: 'diacritize'
 };
 
 /* ---------- PATCH 19: فحص بناء الخادم وجاهزية البث عند التحميل ----------
@@ -562,9 +586,68 @@ function params(){
     diacritize: $('vocalize').value || 'egyptian',
     denoise: parseFloat($('denoise').value),
     split: $('split').checked,
-    checkpoint: $('checkpoint').value || 'auto'
+    checkpoint: $('checkpoint').value || 'auto',
+    phonetic: state.phoneticOn ? state.phoneticMode : 'off'
   };
 }
+
+/* ---------- الخيار المستقل: النطق المصري الصوتي ----------
+   العزل: عند التفعيل تُخفى أقسام اللهجة والتشكيل القديمة (بلا حذف
+   قيمها — تُستعاد كما كانت عند الإلغاء)، ولا تلمس القواعد القديمة
+   مخرجات المحول الجديد (الخادم يفرض manual + egy داخل مساره). */
+function applyPhoneticUI(){
+  const on = state.phoneticOn;
+  $('phoneticSettings').style.display = on ? 'block' : 'none';
+  // أخفِ/أظهر اللهجة والتشكيل القديمة (القيم محفوظة في state/localStorage)
+  const dialectField = $('dialectSeg').closest('.field');
+  if (dialectField) dialectField.style.display = on ? 'none' : '';
+  $('vocalizeField').style.display = on ? 'none' : '';
+  $('phoneticToggle').checked = on;
+  try{
+    localStorage.setItem('eiqaz_phonetic_on', on ? '1' : '0');
+    localStorage.setItem('eiqaz_phonetic_mode', state.phoneticMode);
+  }catch(e){}
+  schedulePreview();
+}
+$('phoneticToggle').onchange = () => {
+  state.phoneticOn = $('phoneticToggle').checked;
+  applyPhoneticUI();
+};
+$('phoneticMode').onchange = () => {
+  state.phoneticMode = $('phoneticMode').value;
+  try{ localStorage.setItem('eiqaz_phonetic_mode', state.phoneticMode); }catch(e){}
+  schedulePreview();
+};
+function showPhoneticStatus(ph){
+  const box = $('phoneticStatus');
+  if (!box) return;
+  if (!ph){ box.textContent = 'حالة النص تظهر هنا بعد المعاينة أو التوليد.'; return; }
+  const labels = {
+    undiacritized: 'نص غير مشكول — سيُحوَّل بالنظام المختار',
+    diacritized: 'نص مشكول — سيُترك كما هو تمامًا (لا إعادة تشكيل)',
+    quranic: 'نص بعلامات قرآنية — سيُترك كما هو تمامًا',
+    empty: 'لا حروف عربية — يمر كما هو'
+  };
+  const act = ph.will_convert
+    ? '✓ سيُطبَّق: ' + (ph.mode === 'spell'
+        ? 'الإملاء الصوتي المصري' : 'التشكيل النطقي المصري')
+    : 'تُرك النص دون تحويل';
+  box.innerHTML = '<b>' + (labels[ph.detected] || ph.detected) + '</b>' +
+    (ph.reason ? ' — ' + ph.reason : '') +
+    '<br>' + act +
+    (ph.density != null ? ' (كثافة ' + ph.density + ')' : '');
+}
+/* استعادة التفضيل بعد إعادة التحميل */
+try{
+  const savedOn = localStorage.getItem('eiqaz_phonetic_on');
+  const savedMode = localStorage.getItem('eiqaz_phonetic_mode');
+  if (savedMode === 'spell' || savedMode === 'diacritize'){
+    state.phoneticMode = savedMode;
+    $('phoneticMode').value = savedMode;
+  }
+  if (savedOn === '1'){ state.phoneticOn = true; }
+  applyPhoneticUI();
+}catch(e){}
 
 /* ---------- عدّاد الأحرف + معاينة مؤجلة ---------- */
 let previewTimer = null;
@@ -598,6 +681,16 @@ async function doPreview(){
       (d.will_vocalize
         ? 'سيُشكَّل النص تلقائيًا (مصري: catt + القواعد الصارمة)'
         : 'سيُستخدم تشكيل النص كما هو');
+    if (d.phonetic){
+      html = 'تقديري: <b>' + d.n_chunks + '</b> ' +
+        (d.n_chunks === 1 ? 'مقطع' : 'مقاطع') + ' · <b>' + d.total_tokens +
+        '</b> توكن · ' + d.arabic_chars + ' حرفًا عربيًا · ' +
+        'النطق المصري الصوتي (' +
+        (d.phonetic.mode === 'spell' ? 'إملاء صوتي' : 'تشكيل نطقي') + ')';
+      showPhoneticStatus(d.phonetic);
+    } else {
+      showPhoneticStatus(null);
+    }
     (d.warnings || []).forEach(w => {
       html += '<span class="warn">تنبيه: ' + w + '</span>';
     });
@@ -753,6 +846,16 @@ function diacLabel(v){
     manual: 'يدوي (كما هو)', auto: 'تلقائي'
   }[v] || v || 'تلقائي';
 }
+function phoneticLabel(mode, status){
+  const m = mode === 'spell' ? 'الإملاء الصوتي' : 'التشكيل النطقي';
+  const s = {
+    converted: 'حوّل النص',
+    preserved_diacritized: 'تركه كما هو (مشكول)',
+    preserved_quranic: 'تركه كما هو (علامات قرآنية)',
+    empty: 'لا حروف عربية'
+  }[status] || status || '';
+  return m + (s ? ' — ' + s : '');
+}
 
 async function fetchAudio(jobId, info){
   const r = await fetch('/api/audio?job=' + encodeURIComponent(jobId));
@@ -770,7 +873,10 @@ async function fetchAudio(jobId, info){
     '<span>التوكنز: <b>' + info.n_tokens + '</b></span>' +
     '<span>المقاطع: <b>' + info.n_chunks + '</b></span>' +
     '<span>المتحدث: <b>' + (state.speaker === 0 ? 'الرجل المصري' : 'المرأة المصرية') + '</b></span>' +
-    '<span>التشكيل: <b>' + diacLabel(info.diacritize) + '</b></span>' +
+    (info.phonetic && info.phonetic !== 'off'
+      ? '<span style="color:#065f46">النطق المصري الصوتي: <b>' +
+        phoneticLabel(info.phonetic, info.phonetic_status) + '</b></span>'
+      : '<span>التشكيل: <b>' + diacLabel(info.diacritize) + '</b></span>') +
     (info.numbers_spoken
       ? '<span style="color:#065f46">أرقام: <b>نُطقت كلمات عربية</b></span>' : '') +
     (info.translit_applied
@@ -950,6 +1056,7 @@ async function streamGenerate(){
 
   wsSend({
     type: 'start', speaker: p.speaker, dialect: p.dialect,
+    phonetic: p.phonetic,
     diacritize: p.diacritize, pace: p.pace, denoise: p.denoise,
   });
 
@@ -1202,7 +1309,10 @@ function showStreamResult(d){
     '<span>المقاطع المبثوثة: <b>' + S.chunks.length + '</b></span>' +
     '<span>زمن أول صوت (TTFA): <b>' + ttfaTxt + '</b></span>' +
     '<span>المتحدث: <b>' + (state.speaker === 0 ? 'الرجل المصري' : 'المرأة المصرية') + '</b></span>' +
-    '<span>التشكيل: <b>' + diacLabel(st.diacritize_resolved) + '</b></span>' +
+    (st.phonetic && st.phonetic !== 'off'
+      ? '<span style="color:#065f46">النطق المصري الصوتي: <b>' +
+        phoneticLabel(st.phonetic, st.phonetic_status) + '</b></span>'
+      : '<span>التشكيل: <b>' + diacLabel(st.diacritize_resolved) + '</b></span>') +
     '<span>الـcheckpoint: <b>' + (S.checkpoint || '—') + '</b></span>' +
     '<span>RTF (خادم): <b>' + (st.rtf != null ? st.rtf : '—') + '</b></span>' +
     '<span>نموذج متدفق: <b>نفس مسار الإنتاج R1F — بلا تعديل</b></span>' +

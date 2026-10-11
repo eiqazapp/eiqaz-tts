@@ -58,7 +58,7 @@
   "B": {
    "/api/build: build + ws:true + streaming:true": {
     "app": "webapp.py",
-    "build": "951a63a",
+    "build": "54369bb",
     "ws": true,
     "streaming": true,
     "sample_rate": 22050,
@@ -71,7 +71,7 @@
   "W": {
    "مصافحة RFC 6455 + ping→pong": {
     "type": "pong",
-    "t_ms": 1791718353764
+    "t_ms": 1791728890617
    },
    "رسالة غير معروفة → error (بلا انهيار)": {
     "type": "error",
@@ -93,26 +93,28 @@
    },
    "أول صوت قبل اكتمال إرسال النص (محاكاة LLM)": {
     "pieces_total": 29,
-    "t_first_audio": 0.34,
-    "t_feed_done": 1.48
+    "t_first_audio": 0.22,
+    "t_feed_done": 1.5
    },
    "end: kind=end + إحصاءات كاملة": {
-    "ttfa_s": 0.318,
-    "ttfa_from_create_s": 0.338,
-    "rtf": 0.0652,
+    "ttfa_s": 0.195,
+    "ttfa_from_create_s": 0.215,
+    "rtf": 0.06,
     "state": "done",
     "n_chunks_emitted": 14,
     "n_chunks_consumed": 13,
     "n_discarded_inflight": 0,
     "n_inferences": 14,
-    "synth_time_total_s": 2.0657708644866943,
+    "synth_time_total_s": 1.9010698795318604,
     "audio_duration_total_s": 31.66031746031746,
     "feed_chars": 486,
     "feed_pieces": 29,
     "speaker": 0,
     "dialect": "egy",
     "pace": 1.0,
-    "diacritize_resolved": "egyptian"
+    "diacritize_resolved": "egyptian",
+    "phonetic": "off",
+    "phonetic_status": null
    },
    "الترتيب الصارم 1..N بلا فجوات ولا تكرار": {
     "n": 14,
@@ -135,10 +137,10 @@
     "sizes_match": true
    },
    "TTFA من بدء الطلب < 8 ث (قياس فعلي)": {
-    "ttfa_s": 0.34
+    "ttfa_s": 0.217
    },
    "الخادم حفظ الصوت المبث في web_outputs (تكافئ الدفعي)": {
-    "file": "web_20261011_113236_spk0_stream.wav",
+    "file": "web_20261011_142812_spk0_stream.wav",
     "n_frames": 698110,
     "framerate": 22050,
     "expect_frames": 698110
@@ -194,22 +196,24 @@
      "applied": true
     },
     "end_stats": {
-     "ttfa_s": 0.157,
-     "ttfa_from_create_s": 0.177,
-     "rtf": 0.0517,
+     "ttfa_s": 0.165,
+     "ttfa_from_create_s": 0.186,
+     "rtf": 0.0478,
      "state": "cancelled",
      "n_chunks_emitted": 2,
      "n_chunks_consumed": 2,
      "n_discarded_inflight": 1,
      "n_inferences": 2,
-     "synth_time_total_s": 0.23432135581970215,
+     "synth_time_total_s": 0.2162919044494629,
      "audio_duration_total_s": 4.528798185941043,
      "feed_chars": 112,
      "feed_pieces": 6,
      "speaker": 0,
      "dialect": "egy",
      "pace": 1.0,
-     "diacritize_resolved": "egyptian"
+     "diacritize_resolved": "egyptian",
+     "phonetic": "off",
+     "phonetic_status": null
     }
    },
    "لا مقاطع جديدة بعد الإقرار (≤ حد جارٍ واحد)": {
@@ -217,7 +221,7 @@
     "late_after_end": []
    },
    "طلب جديد فور المقاطعة يعمل (نفس المحرك — معرّف أعلى)": {
-    "resume_to_first_audio_s": 0.43,
+    "resume_to_first_audio_s": 0.44,
     "request_ids": [
      2,
      3
@@ -244,7 +248,7 @@
   }
  },
  "server": {
-  "port": 46147,
+  "port": 49507,
   "endpoint": "/ws",
   "started_from": "webapp.py (عملية مستقلة)"
  },

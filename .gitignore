@@ -57,3 +57,8 @@ inference/onnx/bench_onnx_results.json
 inference/tests/three_dialects_server.log
 inference/tests/webapp_ws_server.log
 inference/tests/three_dialects_audio/
+
+# اختبار النطق المصري الصوتي (PATCH 21) — تسجيلات وسجلات تُولَّد محليًا؛
+# التقرير JSON هو المُتتبَّع (نفس سياسة الأوضاع الثلاثة)
+inference/tests/phonetic_audio/
+inference/tests/phonetic_server.log

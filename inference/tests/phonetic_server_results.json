@@ -1,0 +1,115 @@
+{
+ "sections": {
+  "P": {
+   "pass": [
+    "preview phonetic=spell info",
+    "preview phonetic=diacritize info",
+    "preview diacritized text → will_convert=false",
+    "preview legacy (no phonetic) works",
+    "preview bogus phonetic → off"
+   ],
+   "fail": []
+  },
+  "G": {
+   "pass": [
+    "ph_diacritize: completed",
+    "ph_diacritize: wav saved",
+    "job fields: phonetic=diacritize",
+    "diacritize keeps skeleton",
+    "ph_spell: completed",
+    "ph_spell: wav saved",
+    "job fields: phonetic=spell",
+    "spell differs from diacritize text",
+    "spell ≠ diacritize audio",
+    "ph_preserved: completed",
+    "ph_preserved: wav saved",
+    "legacy_egy: completed",
+    "legacy_egy: wav saved",
+    "bogus_off: completed",
+    "bogus_off: wav saved",
+    "egy_after_phonetic: completed",
+    "egy_after_phonetic: wav saved"
+   ],
+   "fail": []
+  },
+  "V": {
+   "pass": [
+    "preserved_diacritized status",
+    "preserved text letters exact"
+   ],
+   "fail": []
+  },
+  "L": {
+   "pass": [
+    "legacy job works (no phonetic)",
+    "bogus phonetic → off (audio generated)"
+   ],
+   "fail": []
+  },
+  "R": {
+   "pass": [
+    "egy mode identical after phonetic usage"
+   ],
+   "fail": []
+  },
+  "W": {
+   "pass": [
+    "ws started with phonetic=spell",
+    "chunk meta carries phonetic fields",
+    "end stats carry phonetic_status"
+   ],
+   "fail": []
+  },
+  "W2": {
+   "pass": [
+    "interrupt with phonetic active"
+   ],
+   "fail": []
+  }
+ },
+ "failures": [],
+ "n_pass": 31,
+ "n_fail": 0,
+ "texts": {
+  "diacritize": "اِلْنَّمُوذَج اِللُّغَوِيِّ بِيِبْعَت اِلنَّصّ عَلَى دُفَعَاتْ, وِالْمُحَرِّكْ لَازِم يِتْكَلِّمْ فورًا مِنْ أَوَّلْ دُفْعَة, وِالصَّوْت لَازِم يَفْضُلْ شَغَّال بِدُون اِنْتِظَار, وِالْمُقَاطَعَة لَازِم تَوَقُّفْ كُلْ حَاجَة فِي نَفْس اِللَّحْظَة, وِفي اِلْآخَرْ نِقِيس كُلْ اِلْأَزْمِنَة وِنِقَارِن اِلنُّسْخْ.",
+  "spell": "إِنَّمُوذَج إِلُّغَوِيِّ بِيِبْعَت إِنَّصّ عَلَى دُفَعَاتْ, وِلْمُحَرِّكْ لَازِم يِتْكَلِّمْ فورَنْ مِنْ أَوَّلْ دُفْعَة, وِصَّوْت لَازِم يَفْضُلْ شَغَّال بِدُون اِنْتِظَار, وِلْمُقَاطَعَة لَازِم تَوَقُّفْ كُلْ حَاجَة فِي نَفْس إِلَّحْظَة, وِفِلْآخَرْ نِقِيس كُلْ إِلْأَزْمِنَة وِنِقَارِن إِنُّسْخْ."
+ },
+ "wavs": [
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/ph_diacritize.wav",
+   "tag": "ph_diacritize",
+   "bytes": 607736,
+   "md5": "4ea6e7d435c197ca0010040ec6bf027e"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/ph_spell.wav",
+   "tag": "ph_spell",
+   "bytes": 617976,
+   "md5": "c2ddbb11e0b13fbd5dcef8ef13bf8e43"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/ph_preserved.wav",
+   "tag": "ph_preserved",
+   "bytes": 113708,
+   "md5": "548dc760d3f7e5d21b0ed740e7ac5701"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/legacy_egy.wav",
+   "tag": "legacy_egy",
+   "bytes": 120364,
+   "md5": "3821a5b84a455a9106c7f87d849226c4"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/bogus_off.wav",
+   "tag": "bogus_off",
+   "bytes": 93740,
+   "md5": "2662efaedf7541e83a8875c72274d261"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/phonetic_audio/egy_after_phonetic.wav",
+   "tag": "egy_after_phonetic",
+   "bytes": 120364,
+   "md5": "3821a5b84a455a9106c7f87d849226c4"
+  }
+ ]
+}
