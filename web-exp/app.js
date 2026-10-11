@@ -475,7 +475,10 @@
       opts.dialect, cattFn);
     if (myEpoch !== state.epoch) return null;
 
-    const toks = opts.dialect === 'msa'
+    // الوضع «تلقائي»: prepareTextRich حسم اللهجة على الخام وأعادها —
+    // الترميز باللهجة المحسومة (لا كشف ثانٍ على نص مختلف)
+    const dialectUsed = res.dialectResolved || opts.dialect;
+    const toks = dialectUsed === 'msa'
       ? TP.toksMs(res.text) : TP.toksEgy(res.text);
     const ids = TP.tokensToIds(toks);
     if (ids.length < 2) throw new Error('مقطع قصير جدًا بعد الترميز');
@@ -546,7 +549,11 @@
       const diacritize = els.diacritizeSel.value;
       setStatus('تقسيم النص وتوليد المقاطع…', null);
 
-      const chunks = TP.splitIntoChunks(raw, dialect);
+      // الوضع «تلقائي»: كشف اللهجة لكل جملة — مقاطع موسومة {text, dialect}
+      const autoChunks = dialect === 'auto'
+        ? TP.splitIntoChunksAuto(raw) : null;
+      const chunks = autoChunks ? autoChunks.map(c => c.text)
+        : TP.splitIntoChunks(raw, dialect);
       if (!chunks.length) throw new Error('النص لا يحتوي حروفًا عربية');
       const opts = {
         sessions, dialect, diacritize,
@@ -559,7 +566,11 @@
       for (let i = 0; i < chunks.length; i++) {
         if (myEpoch !== state.epoch) { setStatus('أُلغي الطلب.', null); return; }
         setStatus(`توليد المقطع ${i + 1} من ${chunks.length}…`, null);
-        const c = await synthChunk(chunks[i], opts, myEpoch);
+        // مقطع auto: اللهجة المحسومة لجملته تمر حصرية إليه
+        const chunkOpts = autoChunks
+          ? Object.assign({}, opts, { dialect: autoChunks[i].dialect })
+          : opts;
+        const c = await synthChunk(chunks[i], chunkOpts, myEpoch);
         if (!c) return;
         waves.push(c.wave);
         nTokens += c.nTokens; melMs += c.melMs; vocMs += c.vocMs;
@@ -763,6 +774,21 @@
       els.btnInterrupt.disabled = true;
     }
   }
+
+  // حفظ تفضيل اللهجة/التشكيل — إعادة التحميل لا تكسر الاختيار
+  function persistSelect(sel, key) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved && [...sel.options].some(o => o.value === saved)) {
+        sel.value = saved;
+      }
+      sel.addEventListener('change', () => {
+        try { localStorage.setItem(key, sel.value); } catch (e) { }
+      });
+    } catch (e) { }
+  }
+  persistSelect(els.dialectSel, 'eiqaz_dialect');
+  persistSelect(els.diacritizeSel, 'eiqaz_diacritize');
 
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
   function escapeHtml(s) {

@@ -799,8 +799,14 @@
     return null;
   }
 
+  // [إصلاح فقد الألف بعد القاف 2026-10-11 — نفس إصلاح eqz_tokens.py]:
+  // الاستبدال بـ'>' (أ) لا '<' (إ): قاعدة إقحام الكسرة بعد إ في
+  // preprocessUtterance كانت تحول '<A' إلى '<iA' ثم قاعدة الألف
+  // الصامتة بعد الكسرة تسقط الألف الطويلة كلها — فسقطت ألف «المقاطعة»
+  // وسمعها المستخدم «المقطعة». مع '>' تحيا الألف (ʔā) ولا كسرة مقحامة.
+  // التوكن النهائي للهمزة يبقى '<' كما كان (unambiguousConsonantMap).
   function hamzaWord(w) {
-    return w.split('q~').join('<').split('q').join('<');
+    return w.split('q~').join('>').split('q').join('>');
   }
 
   function fixQafV1(buck, wordActions = null) {
@@ -858,7 +864,7 @@
       const act = lookupAction(skel, wordActions);
       if (act === 'q') continue;
       if (act === 'h') {
-        words[i] = w.split('q~').join('<').split('q').join('<');
+        words[i] = hamzaWord(w);   // '>' — نفس إصلاح الألف
         hit = true;
       } else if (act === 'g') {
         words[i] = w.split('q').join('j');
@@ -932,7 +938,10 @@
    */
   async function prepareTextRich(rawText, diacritizeMode = 'auto',
     dialect = 'egy', cattVocalize = null) {
-    const norm = normalizeText(rawText, dialect);
+    // الوضع «تلقائي»: حسم اللهجة على الخام مرة واحدة (مطابق infer.py)
+    // — الكشف قبل أي تشكيل آلي (الكثافة الزائفة توهم بالفصحى).
+    const dialectResolved = resolveDialect(rawText, dialect);
+    const norm = normalizeText(rawText, dialectResolved);
     if (!AR_LETTERS.test(norm)) {
       throw new Error('النص لا يحتوي حروفًا عربية.');
     }
@@ -942,7 +951,8 @@
     const stripped = wordsTags.map(([w]) => w).join(' ');
     const hasMarkers = tags.some(Boolean);
 
-    const mode = effectiveDiacritizeMode(stripped, diacritizeMode, dialect);
+    const mode = effectiveDiacritizeMode(stripped, diacritizeMode,
+      dialectResolved);
     let voc;
     if (mode === 'egyptian' || mode === 'fusha') {
       if (typeof cattVocalize !== 'function') {
@@ -968,6 +978,7 @@
       text, didVocalize: mode === 'egyptian' || mode === 'fusha',
       diacritize: mode, normalized: norm,
       markers: hasMarkers,
+      dialectResolved,
     };
   }
 
@@ -1057,6 +1068,145 @@
   }
 
   // ========================================================================
+  // eqz_dialect.py — كشف اللهجة للوضع «تلقائي» (منفذ مطابق للتكافؤ)
+  // ========================================================================
+  // نفس قوائم/أوزان/نصابات النسخة البايثون (inference/lib/eqz_dialect.py)
+  // — التكافؤ مثبت باختبار expected_dialect.json (tests/auto_dialect.test.mjs)
+  const EGY_WORDS = {
+    'دلوقتي': 2, 'دلوقت': 2, 'إزيك': 2, 'كده': 2, 'مش': 2, 'اللي': 2,
+    'بتاع': 2, 'بتاعت': 2, 'بتوع': 2, 'إيه': 2, 'مين': 2, 'فين': 2,
+    'ليه': 2, 'ازاي': 2, 'كام': 2, 'برضه': 2, 'مفيش': 2, 'يلا': 2,
+    'بص': 2, 'ماشي': 2, 'خلاص': 2, 'طب': 2, 'دول': 2, 'عشان': 2,
+    'لسه': 2, 'شوية': 2, 'عايز': 2, 'عايزة': 2, 'عايزين': 2,
+    'بقاله': 2, 'بقالها': 2, 'أهو': 2, 'معلش': 2, 'ومش': 2, 'فمش': 2,
+    'علي طول': 2, 'ولا يهمك': 2,
+    'أصلًا': 1, 'كتير': 1, 'حاجة': 1, 'حاجات': 1, 'خالص': 1, 'ده': 1,
+    'دي': 1, 'يعني': 1, 'قوي': 1, 'حالا': 1, 'بعدين': 1, 'كمان': 1,
+    'تمام': 1, 'لازم': 1, 'لازمة': 1, 'على طول': 1,
+  };
+  const MSA_WORDS = {
+    'الذي': 2, 'التي': 2, 'الذين': 2, 'اللذين': 2, 'اللاتي': 2,
+    'اللائي': 2, 'سوف': 2, 'حيث': 2, 'بينما': 2, 'عندما': 2, 'كما': 2,
+    'أيضًا': 2, 'أيضا': 2, 'كذلك': 2, 'بالتالي': 2, 'هؤلاء': 2,
+    'ذلك': 2, 'تلك': 2, 'أولئك': 2, 'إذ': 2, 'لكي': 2, 'فإن': 2,
+    'حيثما': 2, 'كلما': 2, 'سيتم': 2, 'وفقًا': 2, 'وفقا': 2,
+    'استنادًا': 2, 'استنادا': 2, 'بالإضافة': 2, 'علاوة': 2, 'بموجب': 2,
+    'إذن': 1, 'كي': 1, 'ومع': 1, 'غير': 1, 'هذا': 1, 'هذه': 1, 'قد': 1,
+    'لم': 1, 'لن': 1, 'ثم': 1, 'إن': 1, 'أن': 1, 'إنه': 1, 'أنه': 1,
+    'يتم': 1, 'يجب': 1, 'بشكل': 1, 'نحو': 1, 'خلال': 1, 'بناء': 1,
+    'إلا': 1, 'منذ': 1, 'عبر': 1, 'ضمن': 1, 'مما': 1, 'فيما': 1,
+  };
+  const EGY_PATTERNS = [
+    [/^بي[\u0621-\u064A]{3,}$/, 2, 4, 'بي-الفعلية'],
+    [/^ه[ين][\u0621-\u064A]{3,}$/, 2, 4, 'هـ-المستقبل'],
+    [/^م[\u0621-\u064A]{2,}ش$/, 2, 2, 'ما...ش'],
+    [/^بت[\u0621-\u064A]{3,}$/, 1, 2, 'بت-المخاطبة'],
+  ];
+  const SENT_SPLIT_RE = /(?<=[.!؟?…])\s+/;
+  const AR_WORD_RE = /[\u0621-\u064A]+/g;
+  const AR_LETTERS_RE = /[\u0621-\u063A\u0641-\u064A]/;
+  const DIAC_RE = /[\u064B-\u0652]/g;
+  const EGY_MIN = 2, MSA_MIN = 3;
+
+  function dialectDensity(text) {
+    const letters = text.match(new RegExp(AR_LETTERS_RE.source, 'g')) || [];
+    if (!letters.length) return 0.0;
+    const nD = (text.match(DIAC_RE) || []).length;
+    return nD / letters.length;
+  }
+
+  function scoreDialect(words) {
+    let egy = 0, msa = 0;
+    const egyHits = [], msaHits = [];
+    for (const w of words) {
+      if (EGY_WORDS[w]) { egy += EGY_WORDS[w]; egyHits.push(w); }
+      if (MSA_WORDS[w]) { msa += MSA_WORDS[w]; msaHits.push(w); }
+    }
+    for (const [pat, weight, cap, label] of EGY_PATTERNS) {
+      let n = 0;
+      for (const w of words) if (pat.test(w)) n++;
+      if (n) { egy += Math.min(n * weight, cap); egyHits.push(label + '×' + n); }
+    }
+    return [egy, msa, egyHits, msaHits];
+  }
+
+  /**
+   * detectDialect — كشف لهجة جملة واحدة (مطابق eqz_dialect.detect_dialect).
+   * القرار: egy إذا egy≥2 و egy>msa · msa إذا msa≥3 و msa>egy ·
+   * احتياطي مصري عند الغموض (المنتج مصري أولًا — موثق).
+   */
+  function detectDialect(text) {
+    if (!text || !AR_LETTERS_RE.test(text)) {
+      return { dialect: 'egy', egy_score: 0, msa_score: 0, density: 0.0,
+        reason: 'نص فارغ/بلا عربية — احتياطي',
+        egy_hits: [], msa_hits: [] };
+    }
+    const words = text.match(AR_WORD_RE) || [];
+    let [egy, msa, egyHits, msaHits] = scoreDialect(words);
+    const density = dialectDensity(text);
+    if (density >= 0.60) { msa += 3; msaHits.push('تشكيل كامل'); }
+    else if (density >= 0.35) { msa += 2; msaHits.push('تشكيل كثيف'); }
+    if (egy >= EGY_MIN && egy > msa) {
+      return { dialect: 'egy', egy_score: egy, msa_score: msa,
+        density: +density.toFixed(3),
+        reason: 'مؤشرات مصرية ' + egy + ' مقابل ' + msa,
+        egy_hits: egyHits, msa_hits: msaHits };
+    }
+    if (msa >= MSA_MIN && msa > egy) {
+      return { dialect: 'msa', egy_score: egy, msa_score: msa,
+        density: +density.toFixed(3),
+        reason: 'مؤشرات فصحى ' + msa + ' مقابل ' + egy,
+        egy_hits: egyHits, msa_hits: msaHits };
+    }
+    return { dialect: 'egy', egy_score: egy, msa_score: msa,
+      density: +density.toFixed(3),
+      reason: 'غموض (مصري ' + egy + ' / فصحى ' + msa + ') — احتياطي مصري',
+      egy_hits: egyHits, msa_hits: msaHits };
+  }
+
+  function resolveDialect(text, dialect) {
+    if (dialect !== 'auto') return dialect;
+    return detectDialect(text).dialect;
+  }
+
+  /**
+   * splitIntoChunksAuto — تقسيم بوضع «تلقائي»: كشف اللهجة لكل جملة،
+   * ثم تقسيم كل مجموعة جمل بنفس اللهجة عبر splitIntoChunks.
+   * يعيد [{text, dialect}] (المقاطع المتجاورة بنفس اللهجة تُدمج كما
+   * في المسار العادي — الدمج داخل نفس اللهجة فقط).
+   */
+  function splitIntoChunksAuto(rawText, maxTokens = TRAIN_MAX_TOKENS) {
+    let text = bindMarkersToWords(expandPrefixMarkers(rawText));
+    const segments = text.split('\n').map(s => s.trim()).filter(Boolean);
+    const sentences = [];
+    for (const seg of segments) {
+      for (const p of seg.split(new RegExp(SENT_SPLIT_RE.source, 'g'))) {
+        const clean = p.trim()
+          .replace(/^[ \t\r,.،؛;:…!؟?]+/, '')
+          .replace(/[ \t\r,.،؛;:…!؟?]+$/, '');
+        if (clean) sentences.push(clean);
+      }
+    }
+    // كشف لكل جملة ودمج الجمل المتتالية بنفس اللهجة
+    const groups = [];
+    for (const s of sentences) {
+      const d = detectDialect(s).dialect;
+      if (groups.length && groups[groups.length - 1].dialect === d) {
+        groups[groups.length - 1].text += ' ' + s;
+      } else {
+        groups.push({ text: s, dialect: d });
+      }
+    }
+    const out = [];
+    for (const g of groups) {
+      for (const c of splitIntoChunks(g.text, g.dialect, maxTokens)) {
+        out.push({ text: c, dialect: g.dialect });
+      }
+    }
+    return out;
+  }
+
+  // ========================================================================
   // الواجهة العامة
   // ========================================================================
   globalThis.TextPipe = {
@@ -1075,6 +1225,8 @@
     // infer
     prepareTextRich, effectiveDiacritizeMode, diacriticDensity,
     finalClean,
+    // eqz_dialect (الوضع «تلقائي»)
+    detectDialect, resolveDialect, splitIntoChunksAuto,
     // تقسيم
     splitIntoChunks, nTokensOf,
     pySplit,

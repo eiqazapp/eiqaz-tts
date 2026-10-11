@@ -340,7 +340,9 @@
         <div class="seg" id="dialectSeg">
           <button data-v="egy" data-on="1">مصري</button>
           <button data-v="msa" data-on="0">فصحى</button>
+          <button data-v="auto" data-on="0">تلقائي</button>
         </div>
+        <div class="sub" style="margin-top:4px">«تلقائي»: يُحسم لكل جملة (مؤشرات عامية/فصحى + كثافة التشكيل) — الغموض يرجع للمصرية</div>
       </div>
       <div class="field">
         <label>سرعة الكلام <span class="range-val" id="paceVal">1.00</span>
@@ -540,6 +542,7 @@ $('dialectSeg').querySelectorAll('button').forEach(b => {
     state.dialect = b.dataset.v;
     $('dialectSeg').querySelectorAll('button').forEach(
       x => x.dataset.on = x === b ? '1' : '0');
+    try{ localStorage.setItem('eiqaz_dialect', state.dialect); }catch(e){}
     schedulePreview();
   };
 });
@@ -646,6 +649,17 @@ $('btnPreview').onclick = doPreview;
 try{
   const saved = localStorage.getItem('eiqaz_streaming');
   if (saved === '0') $('streaming').checked = false;
+}catch(e){}
+/* حفظ تفضيل اللهجة (مصري/فصحى/تلقائي) — إعادة التحميل لا تكسر الاختيار */
+try{
+  const savedDialect = localStorage.getItem('eiqaz_dialect');
+  if (savedDialect === 'egy' || savedDialect === 'msa'
+      || savedDialect === 'auto') {
+    state.dialect = savedDialect;
+    $('dialectSeg').querySelectorAll('button').forEach(b => {
+      b.dataset.on = (b.dataset.v === savedDialect) ? '1' : '0';
+    });
+  }
 }catch(e){}
 $('streaming').onchange = () => {
   try{ localStorage.setItem('eiqaz_streaming',

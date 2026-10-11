@@ -131,7 +131,10 @@ def _has_arabic_speech(text, dialect='egy'):
     """هل يحمل النص كلامًا عربيًا منطوقًا؟ (بعد التطبيع — «5» تصير «خمسة»)
 
     الفحص على النص المطبع لا الخام حتى لا تضيع جملة رقمية خالصة
-    (تحسين صغير على مرشح webapp الخام — قرار عزل فقط، لا يمس النطق)."""
+    (تحسين صغير على مرشح webapp الخام — قرار عزل فقط، لا يمس النطق).
+    dialect='auto': يُحسم أولًا (eqz_dialect) — التطبيع بالأرقام الصحيحة."""
+    if dialect in infer.eqz_dialect.AUTO_DIALECTS:
+        dialect = infer.eqz_dialect.detect_dialect(text)['dialect']
     try:
         norm = infer.eqz_text.normalize_text(text, dialect)
     except Exception:                                   # noqa: BLE001
@@ -678,7 +681,8 @@ class StreamSession:
                 self.dialect)
             tmp_wav = os.path.join(self._tmpdir, f'chunk_{seq:03d}.wav')
             n_tok, _ = infer.synthesize(
-                self._engine.model, res['text'], self.dialect,
+                self._engine.model, res['text'],
+                res.get('dialect_resolved', self.dialect),
                 self.speaker, self.pace, tmp_wav, self.denoise,
                 peak_normalize=False)
             wave, _sr = sf.read(tmp_wav, dtype='float32')
@@ -802,8 +806,8 @@ class EiqazStreamingTTS:
         تستدعي old.cancel() بنفسها (الافتراضي: تحكم صريح).
         """
         speaker = infer.validate_speaker(speaker)
-        if dialect not in ('egy', 'msa'):
-            raise ValueError("dialect: 'egy' أو 'msa' فقط")
+        if dialect not in ('egy', 'msa', 'auto'):
+            raise ValueError("dialect: 'egy' أو 'msa' أو 'auto' فقط")
         if diacritize not in infer.DIACRITIZE_MODES:
             raise ValueError(
                 f"diacritize: أحد {infer.DIACRITIZE_MODES}")

@@ -58,7 +58,7 @@
   "B": {
    "/api/build: build + ws:true + streaming:true": {
     "app": "webapp.py",
-    "build": "2850ee4",
+    "build": "951a63a",
     "ws": true,
     "streaming": true,
     "sample_rate": 22050,
@@ -71,7 +71,7 @@
   "W": {
    "مصافحة RFC 6455 + ping→pong": {
     "type": "pong",
-    "t_ms": 1791522213472
+    "t_ms": 1791718353764
    },
    "رسالة غير معروفة → error (بلا انهيار)": {
     "type": "error",
@@ -93,20 +93,20 @@
    },
    "أول صوت قبل اكتمال إرسال النص (محاكاة LLM)": {
     "pieces_total": 29,
-    "t_first_audio": 0.2,
-    "t_feed_done": 1.47
+    "t_first_audio": 0.34,
+    "t_feed_done": 1.48
    },
    "end: kind=end + إحصاءات كاملة": {
-    "ttfa_s": 0.182,
-    "ttfa_from_create_s": 0.202,
-    "rtf": 0.0589,
+    "ttfa_s": 0.318,
+    "ttfa_from_create_s": 0.338,
+    "rtf": 0.0652,
     "state": "done",
     "n_chunks_emitted": 14,
     "n_chunks_consumed": 13,
     "n_discarded_inflight": 0,
     "n_inferences": 14,
-    "synth_time_total_s": 1.8697021007537842,
-    "audio_duration_total_s": 31.765850340136055,
+    "synth_time_total_s": 2.0657708644866943,
+    "audio_duration_total_s": 31.66031746031746,
     "feed_chars": 486,
     "feed_pieces": 29,
     "speaker": 0,
@@ -135,13 +135,13 @@
     "sizes_match": true
    },
    "TTFA من بدء الطلب < 8 ث (قياس فعلي)": {
-    "ttfa_s": 0.203
+    "ttfa_s": 0.34
    },
    "الخادم حفظ الصوت المبث في web_outputs (تكافئ الدفعي)": {
-    "file": "web_20261009_050335_spk0_stream.wav",
-    "n_frames": 700437,
+    "file": "web_20261011_113236_spk0_stream.wav",
+    "n_frames": 698110,
     "framerate": 22050,
-    "expect_frames": 700437
+    "expect_frames": 698110
    }
   },
   "Z": {
@@ -151,18 +151,18 @@
      0.1117,
      0.1123,
      0.115,
-     0.1106,
-     0.1098,
-     0.1077,
-     0.1102,
-     0.107,
-     0.1108,
-     0.1123,
-     0.1146,
-     0.1154,
-     0.1173
+     0.1109,
+     0.1101,
+     0.1079,
+     0.1104,
+     0.1072,
+     0.112,
+     0.1136,
+     0.1157,
+     0.1163,
+     0.1184
     ],
-    "ratio": 1.097
+    "ratio": 1.105
    },
    "فاصل الجملة مُسبق بكل مقطع غير الأول (بلا قصّ كلام)": {
     "head_max_first_0.14s": [
@@ -194,16 +194,16 @@
      "applied": true
     },
     "end_stats": {
-     "ttfa_s": 0.153,
-     "ttfa_from_create_s": 0.173,
-     "rtf": 0.0527,
+     "ttfa_s": 0.157,
+     "ttfa_from_create_s": 0.177,
+     "rtf": 0.0517,
      "state": "cancelled",
      "n_chunks_emitted": 2,
      "n_chunks_consumed": 2,
      "n_discarded_inflight": 1,
      "n_inferences": 2,
-     "synth_time_total_s": 0.23926305770874023,
-     "audio_duration_total_s": 4.536553287981859,
+     "synth_time_total_s": 0.23432135581970215,
+     "audio_duration_total_s": 4.528798185941043,
      "feed_chars": 112,
      "feed_pieces": 6,
      "speaker": 0,
@@ -217,7 +217,7 @@
     "late_after_end": []
    },
    "طلب جديد فور المقاطعة يعمل (نفس المحرك — معرّف أعلى)": {
-    "resume_to_first_audio_s": 0.42,
+    "resume_to_first_audio_s": 0.43,
     "request_ids": [
      2,
      3
@@ -244,7 +244,7 @@
   }
  },
  "server": {
-  "port": 39837,
+  "port": 46147,
   "endpoint": "/ws",
   "started_from": "webapp.py (عملية مستقلة)"
  },

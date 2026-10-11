@@ -71,6 +71,7 @@ for _p in (LIB_DIR, MIXER_REPO_DIR):
 # ── مصدر الحقيقة الوحيد للمعالجة القبلية والترميز (توحيد Web/CLI/API) ─────
 import eqz_text                       # التطبيع الموحد (أرقام/ترقيم/نقحرة)
 import eqz_tokens                     # سياسة توكن التدريب النهائي (نسخة حرفية)
+import eqz_dialect                    # كشف اللهجة للوضع «تلقائي» (auto)
 
 # ── checkpoint الإنتاج المعتمد — الافتراض دائمًا، بلا fallback صامت ──────
 DEFAULT_CHECKPOINT = 'states_cont_180516.pth'
@@ -122,7 +123,12 @@ def get_tokenizer():
 
 
 def tokenize(text, dialect='egy'):
-    """توكنات النص (بعد أي معالجة) وفق سياسة التدريب. واجهة مختصرة."""
+    """توكنات النص (بعد أي معالجة) وفق سياسة التدريب. واجهة مختصرة.
+
+    dialect='auto': يُحسم عبر eqz_dialect على النص المعطى مباشرة
+    (المؤشرات الموزونة + الكثافة — الاحتياطي مصري)."""
+    if dialect in eqz_dialect.AUTO_DIALECTS:
+        dialect = eqz_dialect.detect_dialect(text)['dialect']
     toks_ms, toks_egy, _ = get_tokenizer()
     return toks_ms(text) if dialect == 'msa' else toks_egy(text)
 
@@ -132,7 +138,10 @@ def count_tokens(text, dialect='egy'):
 
     للنص غير المشكول: تقدير ما بعد التشكيل بعامل 1.5 (قياس corpus التدريب
     نفسه: وسيط التوكنات المشكولة/غير المشكولة = 1.488) — وإلا فالمقطع
-    الذي يبدو 160 توكن سيتضخم إلى ~240 بعد التشكيل فيتجاوز سقف التدريب."""
+    الذي يبدو 160 توكن سيتضخم إلى ~240 بعد التشكيل فيتجاوز سقف التدريب.
+    dialect='auto': يُحسم على النص المعطى (eqz_dialect)."""
+    if dialect in eqz_dialect.AUTO_DIALECTS:
+        dialect = eqz_dialect.detect_dialect(text)['dialect']
     _, _, ids_of = get_tokenizer()
     norm = eqz_text.normalize_text(text, dialect)
     cleaned = eqz_text.keep_arabic_and_punct(norm)
@@ -319,7 +328,12 @@ def keep_arabic_only(text):
 
 def effective_diacritize_mode(raw_text, mode, dialect='egy'):
     """توحيد قرار التشكيل (كما يحسمه auto): كثافة حركات < 0.30 → تشكيل،
-    وإلا تشكيل النص كما هو. الفصحى بلا قواعد det المصرية أبدًا."""
+    وإلا تشكيل النص كما هو. الفصحى بلا قواعد det المصرية أبدًا.
+
+    dialect='auto': يُحسم على الخام أولًا (eqz_dialect) قبل فحص الكثافة —
+    الكشف بعد التشكيل الآلي يوهم بالفصحى (كثافة زائفة)."""
+    if dialect in eqz_dialect.AUTO_DIALECTS:
+        dialect = eqz_dialect.detect_dialect(raw_text)['dialect']
     if mode in ('egyptian', 'fusha', 'manual'):
         return mode
     density, _ = diacritic_density(
@@ -347,10 +361,19 @@ def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
        (. , ? !) + أقواس العلامات {} — كل ما عداها يُسقطه G2P كما في
        التدريب تمامًا.
 
+    dialect='auto' (الوضع «تلقائي»): يُحسم على الخام مرة واحدة في
+    البداية (وحدة الحسم: المقطع/الجملة — التقسيم القائم عند نهايات
+    الجمل يجعل الحسم جملة-بجملة تلقائيًا في المسارين الدفعي والمتدفق)
+    ويعاد في النتيجة dialect_resolved — المتصلون (synthesize/الواجهات)
+    يستخدمونه فلا يُكشف مرتين على نصوص مختلفة.
+
     يعيد dict: {text, did_vocalize, diacritize, normalized, numbers,
-    translit, markers}."""
-    # ---------- 1) التطبيع الموحد ----------
-    norm = eqz_text.normalize_text(raw_text, dialect)
+    translit, markers, dialect_resolved}."""
+    # ---------- 0) حسم اللهجة التلقائية على الخام ----------
+    dialect_resolved = eqz_dialect.resolve_dialect(raw_text, dialect)
+
+    # ---------- 1) التطبيع الموحد (باللهجة المحسومة) ----------
+    norm = eqz_text.normalize_text(raw_text, dialect_resolved)
     had_digits = bool(re.search(r'[0-9\u0660-\u0669]', raw_text))
     had_latin = bool(re.search(r'[A-Za-z]', raw_text))
 
@@ -364,7 +387,8 @@ def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
     has_markers = any(tags)
 
     # ---------- 3) التشكيل ----------
-    mode = effective_diacritize_mode(stripped, diacritize_mode, dialect)
+    mode = effective_diacritize_mode(stripped, diacritize_mode,
+                                     dialect_resolved)
     if mode in ('egyptian', 'fusha'):
         voc = ' '.join(catt_vocalize(stripped).split())
         if mode == 'egyptian':
@@ -393,9 +417,12 @@ def prepare_text_rich(raw_text, diacritize_mode='auto', dialect='egy',
         'numbers': had_digits,
         'translit': had_latin,
         'markers': has_markers,
+        'dialect_resolved': dialect_resolved,
     }
     if verbose:
-        log(f'[prep] mode={mode} | numbers={had_digits} | '
+        log(f'[prep] mode={mode} | dialect={dialect_resolved}'
+            + (' (auto)' if dialect in eqz_dialect.AUTO_DIALECTS else '')
+            + f' | numbers={had_digits} | '
             f'translit={had_latin} | markers={has_markers}')
         log(f'[prep] normalized: {norm}')
         log(f'[prep] final:      {text}')
@@ -444,7 +471,12 @@ def synthesize(model, text, dialect, speaker, pace, out_path, denoise,
     """من نص مُعالَج (مخرج prepare_text_rich) إلى ملف WAV.
 
     الترميز عبر eqz_tokens (سياسة التدريب النهائي نفسها). يعيد
-    (عدد التوكنز، مدة الصوت بالثواني)."""
+    (عدد التوكنز، مدة الصوت بالثواني).
+    dialect='auto': يُحسم هنا على النص المُعالَج (احتياط) — المتصل
+    الأمثل يمرر res['dialect_resolved'] من prepare_text_rich (حسم
+    واحد على الخام)."""
+    if dialect in eqz_dialect.AUTO_DIALECTS:
+        dialect = eqz_dialect.detect_dialect(text)['dialect']
     import torch
     import soundfile as sf
 
@@ -508,7 +540,8 @@ def main():
     ap.add_argument('--speaker', type=int, default=0,
                     help='0 = ذكر مصري (افتراضي) · 1 = أنثى مصرية · '
                          '2-6 = فصحى (تقييم متقدم)')
-    ap.add_argument('--dialect', choices=['egy', 'msa'], default='egy',
+    ap.add_argument('--dialect', choices=['egy', 'msa', 'auto'],
+                    default='egy',
                     help='egy: ترميز مصري بسياسة eqz_tokens (افتراضي) | '
                          'msa: ترميز فصحى')
     ap.add_argument('--pace', type=float, default=1.0,

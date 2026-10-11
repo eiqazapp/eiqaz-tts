@@ -1,0 +1,144 @@
+{
+ "sections": {
+  "D": {
+   "pass": [
+    "preview accepts egy",
+    "preview accepts msa",
+    "preview accepts auto",
+    "legacy: unknown dialect → egy (no crash)"
+   ],
+   "fail": []
+  },
+  "G": {
+   "pass": [
+    "generate egy: queued",
+    "generate egy: completed",
+    "generate egy: wav saved",
+    "generate msa: queued",
+    "generate msa: completed",
+    "generate msa: wav saved",
+    "generate auto: queued",
+    "generate auto: completed",
+    "generate auto: wav saved",
+    "egy ≠ msa audio (real difference)",
+    "auto(egy sentence) == egy, != msa"
+   ],
+   "fail": []
+  },
+  "W": {
+   "pass": [
+    "ws start with auto → started",
+    "ws auto: audio streamed"
+   ],
+   "fail": []
+  }
+ },
+ "failures": [
+  {
+   "section": "D",
+   "test": "preview accepts egy",
+   "detail": "{'chars': 192, 'arabic_chars': 153, 'n_chunks': 3, 'total_tokens': 279, 'chunks': [{'text': 'النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورًا من أول دفعة،', 'n_tokens': 111}, {'text': 'والصوت لازم يفضل شغال بدون انتظار، والمقاطعة لازم توقف كل حاجة في نفس اللحظة،', 'n_tokens': 111}, {'text': 'وفي الآخر نقيس كل الأزمنة ونقارن النسخ.', 'n_tokens': 57}], 'warnings': [], 'will_vocalize': T"
+  },
+  {
+   "section": "D",
+   "test": "preview accepts msa",
+   "detail": "{'chars': 192, 'arabic_chars': 153, 'n_chunks': 3, 'total_tokens': 279, 'chunks': [{'text': 'النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورًا من أول دفعة،', 'n_tokens': 111}, {'text': 'والصوت لازم يفضل شغال بدون انتظار، والمقاطعة لازم توقف كل حاجة في نفس اللحظة،', 'n_tokens': 111}, {'text': 'وفي الآخر نقيس كل الأزمنة ونقارن النسخ.', 'n_tokens': 57}], 'warnings': [], 'will_vocalize': T"
+  },
+  {
+   "section": "D",
+   "test": "preview accepts auto",
+   "detail": "{'chars': 192, 'arabic_chars': 153, 'n_chunks': 3, 'total_tokens': 279, 'chunks': [{'text': 'النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورًا من أول دفعة،', 'n_tokens': 111}, {'text': 'والصوت لازم يفضل شغال بدون انتظار، والمقاطعة لازم توقف كل حاجة في نفس اللحظة،', 'n_tokens': 111}, {'text': 'وفي الآخر نقيس كل الأزمنة ونقارن النسخ.', 'n_tokens': 57}], 'warnings': [], 'will_vocalize': T"
+  },
+  {
+   "section": "D",
+   "test": "legacy: unknown dialect → egy (no crash)",
+   "detail": "{'chars': 41, 'arabic_chars': 34, 'n_chunks': 1, 'total_tokens': 58, 'chunks': [{'text': 'والمقاطعة لازم توقف كل حاجة في نفس اللحظة', 'n_tokens': 58}], 'warnings': [], 'will_vocalize': True}"
+  },
+  {
+   "section": "G",
+   "test": "generate egy: wav saved",
+   "detail": "120364"
+  },
+  {
+   "section": "G",
+   "test": "generate msa: wav saved",
+   "detail": "139308"
+  },
+  {
+   "section": "G",
+   "test": "generate auto: wav saved",
+   "detail": "120364"
+  },
+  {
+   "section": "W",
+   "test": "ws start with auto → started",
+   "detail": "{'type': 'started', 'request_id': 1, 'sample_rate': 22050, 'checkpoint': 'states_cont_180516.pth'}"
+  }
+ ],
+ "n_pass": 17,
+ "n_fail": 0,
+ "texts": {
+  "base_egy": {
+   "chunk_texts": [
+    {
+     "i": 1,
+     "speaker": 0,
+     "n_tokens": 52,
+     "duration_s": 2.73,
+     "rms": 0.1165,
+     "sample_rate": 22050,
+     "channels": 1
+    }
+   ],
+   "saved_to": "web_20261011_113519_spk0.wav"
+  },
+  "base_msa": {
+   "chunk_texts": [
+    {
+     "i": 1,
+     "speaker": 0,
+     "n_tokens": 64,
+     "duration_s": 3.16,
+     "rms": 0.1121,
+     "sample_rate": 22050,
+     "channels": 1
+    }
+   ],
+   "saved_to": "web_20261011_113521_spk0.wav"
+  },
+  "base_auto": {
+   "chunk_texts": [
+    {
+     "i": 1,
+     "speaker": 0,
+     "n_tokens": 52,
+     "duration_s": 2.73,
+     "rms": 0.1165,
+     "sample_rate": 22050,
+     "channels": 1
+    }
+   ],
+   "saved_to": "web_20261011_113522_spk0.wav"
+  }
+ },
+ "wavs": [
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/three_dialects_audio/base_egy.wav",
+   "dialect": "egy",
+   "bytes": 120364,
+   "md5": "3821a5b84a455a9106c7f87d849226c4"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/three_dialects_audio/base_msa.wav",
+   "dialect": "msa",
+   "bytes": 139308,
+   "md5": "25a3b7687ef5319a764df2bc19d6544b"
+  },
+  {
+   "file": "/home/z/my-project/work/github_repo/eiqaz-tts/inference/tests/three_dialects_audio/base_auto.wav",
+   "dialect": "auto",
+   "bytes": 120364,
+   "md5": "3821a5b84a455a9106c7f87d849226c4"
+  }
+ ]
+}

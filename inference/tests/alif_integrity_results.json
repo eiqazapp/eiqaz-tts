@@ -1,0 +1,341 @@
+{
+ "n_pass": 67,
+ "n_fail": 0,
+ "results": [
+  {
+   "id": "A_alif:والمقاطعة",
+   "ok": true,
+   "detail": "phonemes=['w', 'i0', 'l', 'm', 'u0', '<', 'AA', 'T', 'A', 'E', 'a']"
+  },
+  {
+   "id": "A_alif:المقاطعة",
+   "ok": true,
+   "detail": "phonemes=['<', 'i0', 'l', 'm', 'u0', '<', 'AA', 'T', 'A', 'E', 'a']"
+  },
+  {
+   "id": "A_alif:قال",
+   "ok": true,
+   "detail": "phonemes=['<', 'aa', 'l']"
+  },
+  {
+   "id": "A_alif:القاعة",
+   "ok": true,
+   "detail": "phonemes=['<', 'i0', 'l', '<', 'aa', 'E', 'a']"
+  },
+  {
+   "id": "A_alif:القاهرة",
+   "ok": true,
+   "detail": "phonemes=['<', 'i0', 'l', '<', 'aa', 'h', 'i0', 'r', 'a']"
+  },
+  {
+   "id": "A_alif:استقال",
+   "ok": true,
+   "detail": "phonemes=['aa', 's', 't', 'a', '<', 'aa', 'l']"
+  },
+  {
+   "id": "A_alif:بنقارن",
+   "ok": true,
+   "detail": "phonemes=['b', 'i0', 'n', 'u0', '<', 'aa', 'r', 'i1', 'n']"
+  },
+  {
+   "id": "A_alif:القاعدة",
+   "ok": true,
+   "detail": "phonemes=['<', 'i0', 'l', '<', 'aa', 'E', 'i0', 'd', 'a']"
+  },
+  {
+   "id": "A_alif:المعلم",
+   "ok": true,
+   "detail": "phonemes=['<', 'aa', 'l']"
+  },
+  {
+   "id": "A_alif:النقابة",
+   "ok": true,
+   "detail": "phonemes=['<', 'i0', 'nn', 'i0', '<', 'aa', 'b', 'a']"
+  },
+  {
+   "id": "A_alif:متقاعدة",
+   "ok": true,
+   "detail": "phonemes=['m', 'u0', 't', 'a', '<', 'aa', 'E', 'i0', 'd', 'a']"
+  },
+  {
+   "id": "A_alif:قاصر",
+   "ok": true,
+   "detail": "phonemes=['<', 'AA', 'S', 'I1', 'r']"
+  },
+  {
+   "id": "B_skeleton:والمقاطعة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:المقاطعة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قال",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:القاهرة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:استقال",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:نقارن",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:نقيس",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:توقف",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:بقرأ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:يقرأ",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قلم",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قدر",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:طريق",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:شقة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:بقى",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قوي",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:وقال",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:فقال",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:بقاله",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:القايلة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قاطع",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:يقاطع",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:متقاعدة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:النقابة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قاصر",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قانون",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:القرآن",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:رقم",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:الرقم",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:برقم",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:المقام",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قيراط",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قنطار",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:قرش",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:ثقافة",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:المنطق",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B_skeleton:مستقيم",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "C_msa_untouched:والمقاطعة",
+   "ok": true,
+   "detail": "wAlmqATEp → wAlmqATEp تغيّر بلا علامات!"
+  },
+  {
+   "id": "C_msa_untouched:قال المعلم",
+   "ok": true,
+   "detail": "qAl AlmElm → qAl AlmElm تغيّر بلا علامات!"
+  },
+  {
+   "id": "C_msa_untouched:نقارن النتائج بعنا",
+   "ok": true,
+   "detail": "nqArn AlntA}j bEnAyp → nqArn AlntA}j bEnAyp تغيّر بلا علامات!"
+  },
+  {
+   "id": "C_msa_untouched:القرآن كتاب عظيم",
+   "ok": true,
+   "detail": "Alqr|n ktAb EZym → Alqr|n ktAb EZym تغيّر بلا علامات!"
+  },
+  {
+   "id": "C_msa_untouched:قانون الدولة",
+   "ok": true,
+   "detail": "qAnwn Aldwlp → qAnwn Aldwlp تغيّر بلا علامات!"
+  },
+  {
+   "id": "C_manual_skeleton",
+   "ok": true,
+   "detail": "قال المقاطعة → قال المقاطعة"
+  },
+  {
+   "id": "D_base_sentence:egyptian/egy",
+   "ok": true,
+   "detail": "هيكل تغيّر:\n  في: النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورا من أول دفعة، والصوت\n  خارج: النموذج اللغوي بيبعت النص على دفعات, والمحرك لازم يتكلم فورا من أول دفعة, والصوت"
+  },
+  {
+   "id": "D_base_sentence:fusha/egy",
+   "ok": true,
+   "detail": "هيكل تغيّر:\n  في: النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورا من أول دفعة، والصوت\n  خارج: النموذج اللغوي بيبعت النص على دفعات, والمحرك لازم يتكلم فورا من أول دفعة, والصوت"
+  },
+  {
+   "id": "D_base_sentence:manual/egy",
+   "ok": true,
+   "detail": "هيكل تغيّر:\n  في: النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورا من أول دفعة، والصوت\n  خارج: النموذج اللغوي بيبعت النص على دفعات, والمحرك لازم يتكلم فورا من أول دفعة, والصوت"
+  },
+  {
+   "id": "D_base_sentence:fusha/msa",
+   "ok": true,
+   "detail": "هيكل تغيّر:\n  في: النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورا من أول دفعة، والصوت\n  خارج: النموذج اللغوي بيبعت النص على دفعات, والمحرك لازم يتكلم فورا من أول دفعة, والصوت"
+  },
+  {
+   "id": "D_base_sentence:egyptian/msa",
+   "ok": true,
+   "detail": "هيكل تغيّر:\n  في: النموذج اللغوي بيبعت النص على دفعات، والمحرك لازم يتكلم فورا من أول دفعة، والصوت\n  خارج: النموذج اللغوي بيبعت النص على دفعات, والمحرك لازم يتكلم فورا من أول دفعة, والصوت"
+  },
+  {
+   "id": "E_marker_hamza:egy",
+   "ok": true,
+   "detail": "phonemes=['<', 'aa', 'l', 'k', 'l', 'aa', 'm']"
+  },
+  {
+   "id": "E_marker_hamza:msa",
+   "ok": true,
+   "detail": "phonemes=['<', 'aa', 'l', 'k', 'l', 'aa', 'm']"
+  },
+  {
+   "id": "F_mixed:egyptian",
+   "ok": true,
+   "detail": "text=عِنْدِي خَمْسَة مَقَاطِعْ وِ تِلَاتَة قَوَانِينْ مَيتِينِجْ بُكْرَة, و"
+  },
+  {
+   "id": "F_mixed:fusha",
+   "ok": true,
+   "detail": "text=عِنْدِي خَمْسَةُ مَقَاطِعَ و تِلَاتَةُ قَوَانِينِ مَيتِينِجٍ بُكْرَةٌ,"
+  },
+  {
+   "id": "F_mixed:manual",
+   "ok": true,
+   "detail": "text=عندي خمسة مقاطع و تلاتة قوانين ميتينج بكرة, والقايلة كويسة"
+  },
+  {
+   "id": "Z_broken_detected:والمقاطعة",
+   "ok": true,
+   "detail": "النسخة التالفة لم تُكشَف! phonemes=['w', 'a', 'l', 'm', '<', 'i0', 'T', 'E']"
+  },
+  {
+   "id": "Z_broken_detected:قال",
+   "ok": true,
+   "detail": "النسخة التالفة لم تُكشَف! phonemes=['<', 'i0', 'l']"
+  }
+ ]
+}

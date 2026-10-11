@@ -648,7 +648,8 @@ def _ws_session(handler):                                   # noqa: C901
                 _err(f'تعذر تهيئة محرك البث: {type(e).__name__}: {e}')
                 continue
             speaker = data.get('speaker', 0)
-            dialect = 'msa' if data.get('dialect') == 'msa' else 'egy'
+            dialect = data.get('dialect')
+            dialect = dialect if dialect in ('msa', 'auto') else 'egy'
             diac = data.get('diacritize') or 'auto'
             diac = {'always': 'auto', 'never': 'manual'}.get(diac, diac)
             if diac not in infer.DIACRITIZE_MODES:
@@ -821,9 +822,10 @@ def run_job(job_id, params):
                 _eng = get_stream_engine(create=False)
                 with (_eng._infer_lock if _eng is not None else _NULL_CTX):
                     n_tok, _ = infer.synthesize(
-                        model, text, params['dialect'], speaker,
-                        params['pace'], tmp_wav, params['denoise'],
-                        peak_normalize=False)
+                        model, text,
+                        res.get('dialect_resolved', params['dialect']),
+                        speaker, params['pace'], tmp_wav,
+                        params['denoise'], peak_normalize=False)
                 n_tokens_total += n_tok
                 w, _ = sf.read(tmp_wav, dtype='float32')
                 waves.append(w)
@@ -1040,7 +1042,8 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == '/api/preview':
                 data = self._body_json()
                 text = str(data.get('text') or '')[:MAX_TEXT_CHARS]
-                dialect = 'msa' if data.get('dialect') == 'msa' else 'egy'
+                dialect = data.get('dialect')
+                dialect = dialect if dialect in ('msa', 'auto') else 'egy'
                 split = bool(data.get('split', True))
                 voc = data.get('diacritize') or data.get('vocalize') or 'auto'
                 if not text.strip():
@@ -1091,7 +1094,8 @@ class Handler(BaseHTTPRequestHandler):
                 speaker = int(data.get('speaker', 0))
                 if speaker not in (0, 1):
                     speaker = 0
-                dialect = 'msa' if data.get('dialect') == 'msa' else 'egy'
+                dialect = data.get('dialect')
+                dialect = dialect if dialect in ('msa', 'auto') else 'egy'
                 try:
                     pace = float(data.get('pace', 1.0))
                 except (TypeError, ValueError):

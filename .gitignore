@@ -51,3 +51,9 @@ inference/onnx/baseline_wavs/
 inference/onnx/baseline_sanity.json
 inference/onnx/baseline_results.json
 inference/onnx/bench_onnx_results.json
+
+# سجلات الخوادم التجريبية وتسجيلات اختبار الأوضاع الثلاثة (2026-10-11)
+# (تُولَّد محليًا مع كل تشغيل — التقرير JSON هو المُتتبَّع)
+inference/tests/three_dialects_server.log
+inference/tests/webapp_ws_server.log
+inference/tests/three_dialects_audio/

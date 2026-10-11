@@ -393,7 +393,19 @@ for spk, label in ((0, 'الرجل المصري'), (1, 'المرأة المصر�
         speakers = {d['speaker'] for d in detail}
         f0s = [d['f0_hz'] for d in detail if d['f0_hz'] > 0]
         f0_median = sorted(f0s)[len(f0s) // 2] if f0s else 0
-        f0_spread = (max(f0s) - min(f0s)) if f0s else 0
+        # [إصلاح مقياس 2026-10-11] تطبيع الأوكتاف قبل المدى: مقدّر
+        # الارتباط الذاتي الخام يقع أحيانًا في خطأ نصف/ضعف الأوكتاف على
+        # المقاطع القصيرة بنبرة صاعدة (سؤال) — قياس فعلي: 110.8Hz لقيمة
+        # حقيقية ~221Hz. التطبيع للميديان (معيار تتبيع النبرة القياسي)
+        # يُبقي فحص ثبات الهوية ويزيل العمى هذا بلا تخفيف العتبة.
+        f0s_norm = []
+        for f in f0s:
+            while f0_median and f < f0_median / 1.5:
+                f *= 2.0
+            while f0_median and f > f0_median * 1.5:
+                f /= 2.0
+            f0s_norm.append(f)
+        f0_spread = (max(f0s_norm) - min(f0s_norm)) if f0s_norm else 0
         # الثبات: متحدث واحد لكل المقاطع + مدى F0 معقول (< 60Hz)
         ok = (len(speakers) == 1) and (len(detail) >= 3) and f0_spread < 60
         record('G', f'متحدث {spk} ({label}): {len(detail)} مقاطع — '
