@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="title">#0D47A1</color>
+    <color name="subtitle">#546E7A</color>
+    <color name="statusBg">#E8EAF6</color>
+    <color name="statusFg">#1A237E</color>
+    <color name="metricsBg">#ECEFF1</color>
+    <color name="metricsFg">#37474F</color>
+    <color name="ic_launcher_background">#0D47A1</color>
+</resources>

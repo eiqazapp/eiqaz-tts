@@ -580,6 +580,10 @@ git pull
   كامل بالباراميترات داخل النموذج (pace/speaker/denoise) + تثبيت كتطبيق
   (PWA) — البناء بأمر واحد (`mobile/build_mobile.bat`) والتشغيل من الهاتف
   (`python mobile/serve.py`): **`mobile/README.md`**
+- **تطبيق الأندرويد الأصلي (android/)**: تطبيق Kotlin كامل يشغّل النماذج
+  الثلاثة (MixerTTS + Vocos + catt) **داخل الهاتف نفسه** عبر onnxruntime
+  بلا متصفح وبلا إنترنت — منفذ خط النص إلى Kotlin مثبت بتكافؤ **118/118**
+  على JVM + APK جاهز بالنماذج المدمجة: **`android/README.md`**
 - **بناء النماذج**: `inference/onnx/build_models.bat` (أمر واحد)
 - **عينات استماع للمقارنة**: `docs/samples/`
 - **سجل اختبارات الأجهزة**: `docs/DEVICE_TEST_LOG.md`

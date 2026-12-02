@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إيقاز TTS</string>
+    <string name="app_title">إيقاز — نطق عربي مصري على هاتفك</string>
+    <string name="app_subtitle">تشغيل كامل بلا إنترنت: MixerTTS + Vocos + catt عبر ONNX Runtime</string>
+    <string name="status_init">جارٍ التهيئة…</string>
+    <string name="label_model">النموذج الصوتي</string>
+    <string name="label_speaker">المتحدث</string>
+    <string name="label_dialect">اللهجة</string>
+    <string name="label_diacritize">التشكيل</string>
+    <string name="label_pace">السرعة (مدخل النموذج)</string>
+    <string name="label_denoise">التنقية (مدخل المُصوِّت)</string>
+    <string name="text_hint">اكتب أو الصق النص العربي هنا…</string>
+    <string name="preset_short">مثال قصير</string>
+    <string name="preset_long">مثال طويل</string>
+    <string name="preset_qaf">مثال القاف</string>
+    <string name="preset_msa">مثال فصحى</string>
+    <string name="btn_full">توليد كامل</string>
+    <string name="btn_stream">بث تدريجي</string>
+    <string name="btn_interrupt">مقاطعة</string>
+    <string name="btn_save">حفظ WAV</string>
+    <string name="label_chunks">المقاطع المولدة</string>
+</resources>

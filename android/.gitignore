@@ -1,0 +1,13 @@
+# بناء جرادل
+.gradle/
+build/
+local.properties
+
+# نماذج assets — تُنسخ بسكربت prepare_models (لا تُرفع إلى git)
+app/src/main/assets/models/*.onnx
+app/src/main/assets/models/textpipe_data.json
+
+# IDE
+.idea/
+*.iml
+.DS_Store
