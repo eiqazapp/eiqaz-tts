@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>إيقاز TTS — نسخة الهاتف</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273549;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #14b8a6;
+    --accent2: #2dd4bf; --danger: #f87171; --warn: #fbbf24; --ok: #34d399;
+    --border: #334155; --shadow: 0 4px 14px rgba(0,0,0,.35);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+    line-height: 1.75; padding-bottom: calc(96px + var(--safe-b));
+  }
+  header {
+    background: linear-gradient(135deg, #134e4a, #0f172a);
+    border-bottom: 2px solid var(--accent);
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header .row { display: flex; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: 1.2rem; flex: 1 1 auto; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
+  .badge {
+    display: inline-block; background: rgba(20,184,166,.15); color: var(--accent2);
+    border: 1px solid var(--accent); border-radius: 99px;
+    padding: 1px 10px; font-size: .74rem; vertical-align: middle;
+  }
+  #btnInstall {
+    display: none; background: var(--accent2); color: #042f2e;
+    border: none; border-radius: 10px; padding: 10px 14px;
+    font-size: .9rem; font-weight: 700; font-family: inherit; min-height: 44px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin: 12px 0; box-shadow: var(--shadow);
+  }
+  h2 { font-size: 1.02rem; margin: 0 0 12px; color: var(--accent2); }
+  label { display: block; font-size: .86rem; color: var(--muted);
+          margin-bottom: 4px; font-weight: 600; }
+  textarea, select {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; font-size: 1rem; font-family: inherit;
+    min-height: 48px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  select { appearance: none; min-height: 48px; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent2); height: 34px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { margin: 10px 0; }
+  .hint { color: var(--muted); font-size: .76rem; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 99px; padding: 8px 14px; font-size: .84rem;
+    font-family: inherit; min-height: 40px;
+  }
+  .status {
+    background: var(--card2); border-radius: 12px; padding: 10px 12px;
+    font-size: .9rem; min-height: 46px; margin-top: 10px;
+    border-inline-start: 3px solid var(--accent);
+  }
+  .status.err { border-inline-start-color: var(--danger); color: #fecaca; }
+  .status.ok { border-inline-start-color: var(--ok); }
+  .warnbox {
+    display: none; background: rgba(251,191,36,.09); border: 1px solid var(--warn);
+    color: #fde68a; border-radius: 12px; padding: 10px 12px;
+    font-size: .84rem; margin-top: 10px;
+  }
+  .warnbox.on { display: block; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+             margin-top: 10px; }
+  .metric { background: var(--card2); border-radius: 12px;
+            padding: 8px 6px; text-align: center; }
+  .metric .v { font-size: 1.05rem; font-weight: 800; color: var(--accent2);
+               word-break: break-word; }
+  .metric .k { font-size: .68rem; color: var(--muted); }
+  audio { width: 100%; margin-top: 10px; }
+  .bar {
+    position: fixed; bottom: 0; inset-inline: 0; z-index: 20;
+    background: rgba(15,23,42,.92); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px calc(10px + var(--safe-b));
+    display: flex; gap: 8px;
+  }
+  .bar button { flex: 1 1 0; min-height: 56px; font-size: 1rem; }
+  button {
+    border: none; border-radius: 14px; padding: 12px 16px;
+    font-size: 1rem; font-weight: 700; font-family: inherit;
+    cursor: pointer; transition: transform .06s, filter .15s;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .b-gen { background: var(--accent); color: #042f2e; }
+  .b-stream { background: #2563eb; color: #fff; }
+  .b-stop { background: #7f1d1d; color: #fecaca; }
+  .b-interrupt { background: var(--danger); color: #450a0a; }
+  .b-replay { background: #4c1d95; color: #ede9fe; }
+  .b-dl { background: var(--card2); color: var(--accent2);
+          border: 1px solid var(--accent); width: 100%; margin-top: 8px;
+          min-height: 48px; }
+  .chunks { margin-top: 10px; display: flex; flex-direction: column;
+            gap: 8px; max-height: 300px; overflow-y: auto; }
+  .chunk {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px; font-size: .9rem;
+  }
+  .chunk .meta { color: var(--muted); font-size: .72rem; display: block;
+                 margin-top: 2px; }
+  .chunk.playing { border-color: var(--accent); }
+  .chunk.cut { opacity: .5; text-decoration: line-through; }
+  details { border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px 12px; margin-top: 10px; background: var(--card2); }
+  summary { cursor: pointer; color: var(--accent2); font-size: .9rem;
+            font-weight: 700; min-height: 40px; display: flex;
+            align-items: center; }
+  .diag { font-family: Consolas, monospace; font-size: .72rem; direction: ltr;
+          text-align: left; background: #0b1120; border-radius: 8px;
+          padding: 10px; white-space: pre-wrap; color: #a5f3fc;
+          margin-top: 8px; }
+  .llmbox {
+    background: #0b1120; border: 1px dashed var(--border); border-radius: 12px;
+    padding: 10px; font-size: .88rem; min-height: 48px; margin-top: 8px;
+  }
+  .llmbox .new { color: var(--accent2); }
+  .llmbox .old { color: var(--muted); }
+  .installhint { display: none; background: rgba(20,184,166,.1);
+    border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 12px;
+    font-size: .8rem; color: var(--accent2); margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>إيقاز TTS <span class="badge" id="verBadge">هاتف</span></h1>
+    <button id="btnInstall">📥 تثبيت</button>
+  </div>
+  <p>تحويل النص إلى كلام مصري داخل متصفح هاتفك — نماذج ONNX تعمل محليًا بلا خادم توليد</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ======= النص ======= -->
+  <section class="card">
+    <h2>١ — النص</h2>
+    <label for="textInput">اكتب أو الصق النص (تقبل علامات {ق}/{ء}/{ج})</label>
+    <textarea id="textInput" autocapitalize="off">دلوقتي هنبدأ الدرس يا عمر. الذكاء الاصطناعي بيساعدنا نفهم المعلومات ونوصلها أسرع من قبل كتير. جرب بنفسك واسمع الفرق قبل وبعد.</textarea>
+    <div class="chips">
+      <button class="chip" id="presetShort">جملة قصيرة</button>
+      <button class="chip" id="presetLong">رد طويل</button>
+      <button class="chip" id="presetQaf">علامات ق/ج/ء</button>
+      <button class="chip" id="presetMSA">فصحى مشكولة</button>
+    </div>
+  </section>
+
+  <!-- ======= البارميترات ======= -->
+  <section class="card">
+    <h2>٢ — الباراميترات</h2>
+    <div class="field">
+      <label for="speakerSel">المتحدث <span class="hint" style="display:inline">— مدخل مباشر داخل النموذج ONNX</span></label>
+      <select id="speakerSel">
+        <option value="0" selected>٠ — ذكر مصري (SPEAKER_01)</option>
+        <option value="1">١ — أنثى مصرية (SPEAKER_02)</option>
+        <option value="2">٢ — فصحى ذكر كلاسيكي</option>
+        <option value="3">٣ — فصحى أنثى</option>
+        <option value="4">٤ — فصحى (متقدم)</option>
+        <option value="5">٥ — فصحى (متقدم)</option>
+        <option value="6">٦ — فصحى (متقدم)</option>
+      </select>
+      <div class="hint">٠ و١ هما المتحدثان المُدرَّبان فعليًا — ٢ إلى ٦ فصحى تجريبية</div>
+    </div>
+    <div class="field">
+      <label for="dialectSel">اللهجة</label>
+      <select id="dialectSel">
+        <option value="egy" selected>مصرية (egy)</option>
+        <option value="msa">فصحى (msa)</option>
+        <option value="auto">تلقائي (يُحسم لكل جملة)</option>
+      </select>
+      <div class="hint">«تلقائي»: كشف مؤشرات اللهجة لكل جملة — الغموض يرجع للمصرية</div>
+    </div>
+    <div class="field">
+      <label for="paceRange">سرعة الكلام (pace): <b id="paceVal">1.00</b> <span class="hint" style="display:inline">— مدخل مباشر داخل النموذج</span></label>
+      <input type="range" id="paceRange" min="0.5" max="1.6" step="0.05" value="1">
+      <div class="hint">1.0 طبيعي · أقل = أبطأ وأوضح (مثال 0.85 للمذاكرة) · أكبر = أسرع</div>
+    </div>
+    <div class="field">
+      <label for="diacritizeSel">التشكيل</label>
+      <select id="diacritizeSel">
+        <option value="auto" selected>تلقائي (كثافة النص تحسم)</option>
+        <option value="fusha">تشكيل catt (بلا قواعد det)</option>
+        <option value="manual">النص كما هو (مشكول يدويًا)</option>
+      </select>
+      <div class="hint">النص غير المشكول يُحمِّل المُشكِّل catt (‎78MB‎) أول مرة — استخدم «النص كما هو» مع نص مشكول لتوفيرها</div>
+    </div>
+    <div class="field">
+      <label for="denoiseRange">تنقية الضوضاء (denoise): <b id="denoiseVal">0.005</b> <span class="hint" style="display:inline">— مدخل مباشر داخل المُصوِّت Vocos</span></label>
+      <input type="range" id="denoiseRange" min="0" max="0.02" step="0.001" value="0.005">
+      <div class="hint">0.005 افتراضي الإنتاج · أعلى = صوت أنقى لكن أكثر «كساء» · 0 = بلا تنقية</div>
+    </div>
+    <details>
+      <summary>إعدادات متقدمة (النموذج/المُصوِّت/مسار التنفيذ)</summary>
+      <div class="field" style="margin-top:10px">
+        <label for="modelSel">نسخة النموذج الصوتي</label>
+        <select id="modelSel"></select>
+        <div class="hint" id="modelHint"></div>
+      </div>
+      <div class="field">
+        <label for="vocoderSel">المُصوِّت (Vocos)</label>
+        <select id="vocoderSel"></select>
+        <div class="hint" id="vocoderHint"></div>
+      </div>
+      <div class="field">
+        <label for="epSel">مسار التنفيذ</label>
+        <select id="epSel">
+          <option value="auto" selected>تلقائي (WebGPU ثم WASM)</option>
+          <option value="wasm">WASM / CPU إلزامي</option>
+          <option value="webgpu">WebGPU إلزامي</option>
+        </select>
+        <div class="hint" id="epHint">على HTTP عبر IP سيعمل WASM تلقائيًا — WebGPU يحتاج HTTPS</div>
+      </div>
+    </details>
+    <div class="warnbox" id="sanityWarn">
+      ⚠️ النماذج الحالية مبنية على <b>أوزان عشوائية (sanity)</b> — للتحقق الميكانيكي فقط؛
+      الصوت ضجيج وليس كلامًا. شغّل البناء بالأوزان الحقيقية على Windows للجودة الفعلية.
+    </div>
+    <div class="status" id="loadModelStatus">لم يُحمَّل أي نموذج بعد — اضغط «توليد» (التحميل تلقائي).</div>
+  </section>
+
+  <!-- ======= التشغيل ======= -->
+  <section class="card">
+    <h2>٣ — التشغيل والقياسات</h2>
+    <div class="metrics" id="metrics"></div>
+    <div class="status" id="runStatus">جاهز.</div>
+    <audio id="fullAudio" controls style="display:none"></audio>
+    <button class="b-dl" id="btnDownload" disabled>⬇️ نزّل الملف الصوتي (WAV)</button>
+    <div class="installhint" id="installHint">
+      💡 ثبّت التطبيق على شاشة هاتفك الرئيسية (قائمة المتصفح ← «تثبيت التطبيق» / Safari: مشاركة ←
+      «إضافة إلى الشاشة الرئيسية») ليفتح بلا شريط المتصفح — يتطلب وضع HTTPS.
+    </div>
+  </section>
+
+  <!-- ======= محاكاة البث ======= -->
+  <section class="card">
+    <h2>٤ — محاكاة البث (النص يصل كأنه من نموذج لغوي)</h2>
+    <div class="field">
+      <label for="batchWords">حجم دفعة النص (كلمات): <b id="batchWordsVal">3</b></label>
+      <input type="range" id="batchWords" min="1" max="15" step="1" value="3">
+    </div>
+    <div class="field">
+      <label for="batchMs">الفاصل بين الدفعات (مللي ثانية): <b id="batchMsVal">400</b></label>
+      <input type="range" id="batchMs" min="100" max="2000" step="50" value="400">
+    </div>
+    <div class="hint">الهدف: الصوت يبدأ من أول دفعة تُكمل جملة قابلة للنطق — قبل وصول بقية الرد.</div>
+    <div class="llmbox" id="llmBox"><span class="old">سيظهر وصول النص هنا دفعة بدفعة…</span></div>
+    <div class="chunks" id="chunkList"></div>
+  </section>
+
+  <!-- ======= التشخيص ======= -->
+  <section class="card">
+    <h2>٥ — التشخيص</h2>
+    <details>
+      <summary>لوحة المعلومات</summary>
+      <div class="diag" id="diagPanel">—</div>
+    </details>
+    <details style="margin-top:8px">
+      <summary>توافق المتصفح</summary>
+      <div class="diag" id="compatPanel">—</div>
+    </details>
+  </section>
+
+</div>
+
+<!-- شريط الأوامر الثابت أسفل الشاشة -->
+<nav class="bar">
+  <button class="b-gen" id="btnGenerate">🎧 توليد</button>
+  <button class="b-stream" id="btnStream">▶️ بث</button>
+  <button class="b-interrupt" id="btnInterrupt" disabled>✂️ مقاطعة</button>
+  <button class="b-stop" id="btnStop" disabled>⏹️ إيقاف</button>
+</nav>
+
+<!-- فتح قفل صوت الهاتف — يجب أن يبقى قبل باقي السكربتات -->
+<script>
+/* ===== [EIQAZ-AUDIO-UNLOCK] فتح قفل الصوت على متصفح الهاتف =====
+   كروم الهاتف يبدأ AudioContext معلقًا (suspended) حتى أول إيماءة مستخدم،
+   ويعلّقه مجددًا عند إرساء الصفحة للخلفية — فيبقى الصوت صامتًا بعد العودة.
+   المعالجة: (1) تلفّ منشئ AudioContext فتُسجَّل كل سياقات جديدة
+             (2) تُسجَّل السياقات القديمة عند أول createBufferSource
+             (3) أول نقرة أو لمسة على الصفحة تستأنف كل السياقات
+   (يعمل مع [EIQAZ-AUDIO-WARMUP] في app.js الذي يسخّن السياق داخل النقر) */
+(function () {
+  if (window.__IQZ_AUDIO_UNLOCK__) return;
+  window.__IQZ_AUDIO_UNLOCK__ = 1;
+  var EVENTS = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'];
+  var contexts = [];
+  function resumeAll() {
+    for (var i = 0; i < contexts.length; i++) {
+      try {
+        var c = contexts[i];
+        if (c && c.state === 'suspended') {
+          var p = c.resume();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+  for (var i = 0; i < EVENTS.length; i++) {
+    document.addEventListener(EVENTS[i], resumeAll, { capture: true, passive: true });
+  }
+  function track(ctx) {
+    try {
+      if (ctx && contexts.indexOf(ctx) === -1) contexts.push(ctx);
+    } catch (e) {}
+  }
+  function wrapCtor(name) {
+    var Original = window[name];
+    if (typeof Original !== 'function') return;
+    try {
+      var Wrapped = class extends Original {
+        constructor() {
+          super(...arguments);
+          track(this);
+          resumeAll();
+        }
+      };
+      try { Object.defineProperty(Wrapped, 'name', { value: name }); } catch (e) {}
+      window[name] = Wrapped;
+    } catch (e) {}
+  }
+  wrapCtor('AudioContext');
+  wrapCtor('webkitAudioContext');
+  try {
+    var BAC = window.BaseAudioContext;
+    if (BAC && BAC.prototype && BAC.prototype.createBufferSource) {
+      var origCBS = BAC.prototype.createBufferSource;
+      BAC.prototype.createBufferSource = function () {
+        track(this);
+        return origCBS.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- النماذج والمكتبات مشتركة مع web-exp — مسارات نسبية إليه -->
+<script src="../web-exp/models/textpipe_data.js"></script>
+<script src="../web-exp/textpipe.js"></script>
+<script src="../web-exp/catt.js"></script>
+<script src="../web-exp/vendor/ort/ort.all.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

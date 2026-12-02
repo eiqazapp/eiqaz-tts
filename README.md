@@ -576,6 +576,10 @@ git pull
 
 - **التقرير الكامل بجداول المقارنة**: `docs/ONNX_WEB_REPORT.md`
 - **دليل التشغيل (حاسوب + هاتف + HTTPS)**: `web-exp/README.md`
+- **نسخة الهاتف المخصصة (mobile/)**: واجهة هاتف فوق نفس النماذج مع تحكم
+  كامل بالباراميترات داخل النموذج (pace/speaker/denoise) + تثبيت كتطبيق
+  (PWA) — البناء بأمر واحد (`mobile/build_mobile.bat`) والتشغيل من الهاتف
+  (`python mobile/serve.py`): **`mobile/README.md`**
 - **بناء النماذج**: `inference/onnx/build_models.bat` (أمر واحد)
 - **عينات استماع للمقارنة**: `docs/samples/`
 - **سجل اختبارات الأجهزة**: `docs/DEVICE_TEST_LOG.md`

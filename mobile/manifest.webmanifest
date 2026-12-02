@@ -1,0 +1,21 @@
+{
+  "name": "إيقاز TTS — الهاتف",
+  "short_name": "إيقاز TTS",
+  "description": "تحويل النص إلى كلام مصري داخل متصفح الهاتف — نماذج ONNX محلية بلا خادم توليد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
