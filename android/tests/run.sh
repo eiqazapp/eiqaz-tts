@@ -13,7 +13,7 @@
 # التشغيل:  bash android/tests/run.sh
 # الخروج:   0 = PASS كامل (118 اختبارًا + E2E)
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TOOLS="${TOOLS:-$HOME/.eiqaz-jvm-tools}"
 mkdir -p "$TOOLS" /tmp/eq-classes
 
